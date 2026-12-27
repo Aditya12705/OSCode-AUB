@@ -39,15 +39,22 @@ export async function resolveAcademicReferences(
   let department = await prisma.departments.findUnique({
     where: { department_id: BigInt(departmentId) },
   });
-  if (isOtherCourse && customCourseName?.trim()) {
+  if (!department || department.course_id !== course.course_id) {
+    throw invalidProfileInput('Department does not belong to the selected course');
+  }
+  if (isOtherCourse) {
+    if (!customCourseName?.trim() || !customDepartmentName?.trim()) {
+      throw invalidProfileInput('Enter both your course and department');
+    }
+    if (['b.tech', 'b.sc', 'bca', 'm.sc', 'm.tech', 'mca', 'ph.d', 'other'].includes(customCourseName.trim().toLowerCase())) {
+      throw invalidProfileInput('Select this course from the course list');
+    }
     course = await prisma.courses.upsert({
       where: { name: customCourseName.trim() },
       update: {},
       create: { name: customCourseName.trim() },
     });
-  }
-  if (!department || isOtherCourse) {
-    const departmentName = customDepartmentName?.trim() || 'Other';
+    const departmentName = customDepartmentName.trim();
     department = await prisma.departments.upsert({
       where: {
         course_id_name: {
@@ -61,9 +68,6 @@ export async function resolveAcademicReferences(
         name: departmentName,
       },
     });
-  }
-  if (!department) {
-    throw invalidProfileInput(`Department option not found: ${departmentId}`);
   }
   let specialization: { specialization_id: bigint; department_id: bigint } | null =
     null;

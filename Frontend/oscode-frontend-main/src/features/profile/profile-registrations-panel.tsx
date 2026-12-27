@@ -261,18 +261,11 @@ export function ProfileRegistrationsPanel({
             )}
           </div>
 
+          {past.length > 0 && (
           <div>
             <h3 className="font-mono text-[0.6rem] tracking-[0.16em] text-[var(--color-muted)] uppercase">
               Past events
             </h3>
-            {past.length === 0 ? (
-              <div className="mt-3 border border-[var(--color-border)] p-5">
-                <p className="text-sm text-[var(--color-muted)]">
-                  Past sessions you registered for will appear here with
-                  attendance.
-                </p>
-              </div>
-            ) : (
               <div className="mt-3 border-t border-[var(--color-border)]">
                 {past.map((item) => (
                   <article key={item.event.eventId} className="border-b border-[var(--color-border)] py-4">
@@ -303,8 +296,8 @@ export function ProfileRegistrationsPanel({
                   </article>
                 ))}
               </div>
-            )}
           </div>
+          )}
         </div>
       )}
     </section>

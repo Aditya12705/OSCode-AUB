@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { AddressInfo } from 'node:net';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import type { PrismaService } from '../prisma/prisma.service.js';
 import { JwtVerifier } from './jwt-verifier.js';
 import { SilentAuthException } from '../common/exceptions.js';
 
@@ -12,6 +13,10 @@ describe('JwtVerifier', () => {
   let server: http.Server;
   let privateKey: CryptoKey;
   let verifier: JwtVerifier;
+  let accounts: { account_status: string; roles: string[] }[];
+  beforeEach(() => {
+    accounts = [{ account_status: 'ACTIVE', roles: ['USER'] }];
+  });
 
   beforeAll(async () => {
     const pair = await generateKeyPair('RS256');
@@ -32,7 +37,7 @@ describe('JwtVerifier', () => {
     delete process.env.APP_SECURITY_SUPABASE_ISSUER_URI;
     delete process.env.APP_SECURITY_SUPABASE_JWKS_URI;
     delete process.env.APP_SECURITY_SUPABASE_AUDIENCE;
-    verifier = new JwtVerifier();
+    verifier = new JwtVerifier({ $queryRaw: async () => accounts } as unknown as PrismaService);
   });
 
   afterAll(async () => {
@@ -57,7 +62,7 @@ describe('JwtVerifier', () => {
     return builder.sign(privateKey);
   }
 
-  it('accepts an ACTIVE token and returns roles from claims', async () => {
+  it('uses current roles even if token claims are stale', async () => {
     const jwtValue = await sign({
       app_account_status: 'ACTIVE',
       app_roles: ['USER', 'ADMIN'],
@@ -65,14 +70,22 @@ describe('JwtVerifier', () => {
     });
     await expect(verifier.verify(jwtValue)).resolves.toEqual({
       userId: SUBJECT,
-      roles: ['USER', 'ADMIN'],
+      roles: ['USER'],
       accountStatus: 'ACTIVE',
       email: 'a@test.dev',
     });
   });
 
+  it('accepts standard Supabase claims and ignores user-editable roles', async () => {
+    const signed = await sign({ user_metadata: { roles: ['ADMIN'] } });
+    await expect(verifier.verify(signed)).resolves.toMatchObject({ roles: ['USER'] });
+    accounts[0].roles.push('ADMIN');
+    await expect(verifier.verify(signed)).resolves.toMatchObject({ roles: ['USER', 'ADMIN'] });
+  });
+
   it('returns UNPROVISIONED for unprovisioned accounts', async () => {
-    const jwtValue = await sign({ app_account_status: 'UNPROVISIONED' });
+    accounts = [];
+    const jwtValue = await sign({});
     await expect(verifier.verify(jwtValue)).resolves.toEqual({
       userId: SUBJECT,
       roles: [],
@@ -82,11 +95,13 @@ describe('JwtVerifier', () => {
   });
 
   it('rejects disabled, unknown status, missing expiration, and invalid subject', async () => {
+    accounts[0].account_status = 'DISABLED';
     await expect(
-      verifier.verify(await sign({ app_account_status: 'DISABLED' })),
+      verifier.verify(await sign({})),
     ).rejects.toBeInstanceOf(SilentAuthException);
+    accounts[0].account_status = 'OTHER';
     await expect(
-      verifier.verify(await sign({ app_account_status: 'OTHER' })),
+      verifier.verify(await sign({})),
     ).rejects.toBeInstanceOf(SilentAuthException);
     const noExp = await new SignJWT({ app_account_status: 'ACTIVE' })
       .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })

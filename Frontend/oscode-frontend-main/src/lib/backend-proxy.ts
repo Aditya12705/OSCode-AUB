@@ -36,11 +36,12 @@ export async function proxyBackendRequest(request: NextRequest, backendPath: str
       redirect: "manual",
     });
     const isPublicEventsRequest =
+      upstream.status === 200 && !headers.has("authorization") &&
       request.method === "GET" &&
       (backendPath === "/api/events" || /^\/api\/events\/[^/]+$/.test(backendPath));
     const responseHeaders = new Headers({
       "Cache-Control": isPublicEventsRequest
-        ? "public, s-maxage=30, stale-while-revalidate=120"
+        ? "public, max-age=0, s-maxage=15, stale-while-revalidate=30"
         : "no-store",
     });
     for (const name of ["content-type", "retry-after", "www-authenticate"]) {

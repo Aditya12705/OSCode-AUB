@@ -282,6 +282,7 @@ export function Navigation() {
             ref={menuRef}
             id="mobile-nav"
             aria-label="Mobile navigation"
+            data-lenis-prevent
             className="relative flex h-[100dvh] flex-col touch-pan-y overflow-y-auto overscroll-contain px-6 pt-24 pb-10"
           >
             <div className="mb-5">

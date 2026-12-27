@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { EVENT_INCLUDE, toEventResponse } from '../events/event.mapper.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   ImageFile,
@@ -33,6 +34,39 @@ export class ProfilesService {
     private readonly storage: StorageService,
     private readonly attendanceTokenService: AttendanceTokenService,
   ) {}
+
+  async registrationHistory(userId: string) {
+    const rows = await this.prisma.events.findMany({
+      where: {
+        status: { in: ['PUBLISHED', 'COMPLETED', 'UPCOMING'] },
+        event_registrations: { some: { user_id: userId } },
+      },
+      include: {
+        ...EVENT_INCLUDE,
+        event_registrations: { where: { user_id: userId } },
+        attendances: { where: { user_id: userId }, select: { status: true } },
+        _count: { select: { event_registrations: true } },
+      },
+      orderBy: { start_at: 'asc' },
+    });
+    return rows.flatMap((row) => {
+      const registration = row.event_registrations[0];
+      if (!registration) return [];
+      const event = toEventResponse(row, row._count.event_registrations);
+      return [{
+        event,
+        registration: {
+          registrationId: Number(registration.registration_id),
+          eventId: event.eventId,
+          eventTitle: event.title,
+          eventStartAt: event.startAt,
+          registeredAt: formatLocalDateTime(registration.registered_at),
+          status: registration.status,
+        },
+        attended: row.attendances.some((record) => record.status === 'PRESENT'),
+      }];
+    });
+  }
 
   async getPersonalQr(userId: string) {
     const profile = await this.findProfile(userId);

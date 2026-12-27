@@ -70,11 +70,9 @@ describe('Academic options (e2e)', () => {
       .get('/api/v1/academic-options/courses')
       .set('Authorization', 'Bearer user')
       .expect(200);
-    expect(courses.body).toContainEqual({
-      id: Number(courseId),
-      name: `Test Course ${suffix}`,
-      parentId: null,
-    });
+    expect(courses.body.map((item: { name: string }) => item.name)).toEqual([
+      'B.Tech', 'B.Sc', 'BCA', 'M.Sc', 'M.Tech', 'MCA', 'Ph.D', 'Other',
+    ]);
 
     const depts = await request(app.getHttpServer())
       .get(`/api/v1/academic-options/departments?courseId=${courseId}`)
@@ -100,11 +98,9 @@ describe('Academic options (e2e)', () => {
       .get('/api/v1/academic-options/academic-years')
       .set('Authorization', 'Bearer user')
       .expect(200);
-    expect(years.body).toContainEqual({
-      id: Number(yearId),
-      name: `Test Year ${suffix}`,
-      parentId: sortOrder >>> 0,
-    });
+    expect(years.body.map((item: { name: string }) => item.name)).toEqual([
+      '1st Year', '2nd Year', '3rd Year', '4th Year',
+    ]);
   });
 
   it('enforces auth and query validation', async () => {
@@ -117,7 +113,7 @@ describe('Academic options (e2e)', () => {
       .expect(403);
     for (const [path, key, status] of [
       ['/api/v1/academic-options/departments?courseId=0', 'departments.courseId', 400],
-      ['/api/v1/academic-options/departments?courseId=abc', null, 500],
+      ['/api/v1/academic-options/departments?courseId=abc', 'departments.courseId', 400],
       ['/api/v1/academic-options/specializations?departmentId=0', 'specializations.departmentId', 400],
     ] as const) {
       const res = await request(app.getHttpServer())

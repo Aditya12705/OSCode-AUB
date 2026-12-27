@@ -12,29 +12,12 @@ export class AcademicOptionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async courses(): Promise<AcademicOptionResponse[]> {
-    const rows = await this.prisma.courses.findMany({
-      orderBy: { name: 'asc' },
-    });
-    const rank = (name: string) => {
-      const normalized = name.trim().toLowerCase();
-      if (normalized.startsWith('ph.d')) return 100;
-      if (normalized === 'other') return 101;
-      if (normalized === 'b.tech') return 1;
-      if (normalized === 'b.sc') return 2;
-      if (normalized === 'bca') return 3;
-      if (normalized === 'm.sc') return 4;
-      if (normalized === 'm.tech') return 5;
-      if (normalized === 'mca') return 6;
-      return 50;
-    };
+    // Custom entries belong to the student's profile, not the shared menu.
+    const names = ['B.Tech', 'B.Sc', 'BCA', 'M.Sc', 'M.Tech', 'MCA', 'Ph.D', 'Other'];
+    const rows = await this.prisma.courses.findMany({ where: { name: { in: names } } });
     return rows
-      .filter((row) => !/\be[\s-]?course\b/i.test(row.name))
-      .map((row) => ({
-        id: Number(row.course_id),
-        name: row.name,
-        parentId: null,
-      }))
-      .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+      .sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name))
+      .map((row) => ({ id: Number(row.course_id), name: row.name, parentId: null }));
   }
 
   async departments(courseId?: number): Promise<AcademicOptionResponse[]> {

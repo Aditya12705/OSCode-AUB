@@ -57,33 +57,11 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     return response;
   }
 
-  const method = (init.method ?? "GET").toUpperCase();
-  const attempts = method === "GET" || method === "HEAD" ? 3 : 1;
-  let response: Response | null = null;
-  let lastError: unknown = null;
-
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const next = await sendWithRefresh();
-      if (attempts > 1 && next.status >= 500 && attempt < attempts - 1) {
-        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
-        continue;
-      }
-      response = next;
-      break;
-    } catch (error) {
-      lastError = error;
-      if (attempt < attempts - 1) {
-        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
-        continue;
-      }
-      if (error instanceof ApiError) throw error;
-      throw new Error("The OSCode service could not be reached. Check your connection and try again.");
-    }
-  }
-
-  if (!response) {
-    if (lastError instanceof Error) throw lastError;
+  let response: Response;
+  try {
+    response = await sendWithRefresh();
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error("The OSCode service could not be reached. Check your connection and try again.");
   }
 

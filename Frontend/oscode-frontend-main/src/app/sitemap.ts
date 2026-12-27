@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { hasTeamContent, siteData } from "@/content/site-data";
 
 function baseUrl() {
   const raw =
@@ -10,10 +9,7 @@ function baseUrl() {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = baseUrl();
-  const routes = ["/", "/about", "/events", "/join", "/play", "/signin"];
-  if (hasTeamContent) routes.push("/team");
-  if (siteData.projects.length > 0) routes.push("/projects");
-  if (siteData.gallery.length > 0) routes.push("/gallery");
+  const routes = ["/", "/about", "/events", "/join", "/play", "/team", "/projects", "/gallery", "/privacy"];
 
   return routes.map((route) => ({
     url: `${origin}${route}`,

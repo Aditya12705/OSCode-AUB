@@ -42,7 +42,7 @@ CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = ''
 AS $$
 DECLARE
   user_role_id BIGINT;
@@ -73,6 +73,8 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.handle_new_auth_user() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -444,6 +446,43 @@ ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.project_students ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.project_technologies ENABLE ROW LEVEL SECURITY;
 
+-- Browser clients only use Supabase Auth. NestJS authorizes all application queries.
+ALTER TABLE public.roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.specializations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.academic_years ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.event_hosts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.event_speakers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.event_registrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.attendance_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.attendances ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE
+  public.roles,
+  public.users,
+  public.users_roles,
+  public.courses,
+  public.departments,
+  public.specializations,
+  public.academic_years,
+  public.profiles,
+  public.events,
+  public.event_hosts,
+  public.event_speakers,
+  public.event_registrations,
+  public.attendance_sessions,
+  public.attendances,
+  public.team_members,
+  public.gallery,
+  public.projects,
+  public.project_students,
+  public.project_technologies
+FROM PUBLIC, anon, authenticated;
+
 -- 8. Public Storage bucket
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('OS - Code', 'OS - Code', TRUE)
@@ -452,10 +491,6 @@ SET name = EXCLUDED.name,
     public = TRUE;
 
 DROP POLICY IF EXISTS "Public read OS - Code" ON storage.objects;
-CREATE POLICY "Public read OS - Code"
-ON storage.objects
-FOR SELECT
-TO public
-USING (bucket_id = 'OS - Code');
+-- Public downloads work without granting bucket-wide object listing.
 
 COMMIT;

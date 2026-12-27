@@ -45,7 +45,7 @@ export class UsersService {
       !UUID_PATTERN.test(subject) ||
       typeof email !== 'string' ||
       email.trim().length === 0 ||
-      email.length > 50 ||
+      email.length > 254 ||
       !isEmail(email)
     ) {
       throw invalidJwtClaims();

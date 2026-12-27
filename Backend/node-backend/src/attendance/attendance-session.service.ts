@@ -233,6 +233,9 @@ export class AttendanceSessionService {
         'Attendance is unavailable for a completed event',
       );
     }
+    if (event.status !== 'PUBLISHED') {
+      return attendanceError(409, 'EVENT_NOT_PUBLISHED', 'Attendance requires a published event');
+    }
     if (event.start_at.getTime() > now.getTime()) {
       return attendanceError(
         409,

@@ -22,6 +22,7 @@ function resolveMetadataBase() {
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
+  alternates: { canonical: "./" },
   title: {
     default: `${siteData.brand.name} — ${siteData.brand.chapter}`,
     template: `%s · ${siteData.brand.name} Amity Bengaluru`,

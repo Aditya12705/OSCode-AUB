@@ -973,7 +973,9 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                       id="courseId"
                       label="Course"
                       value={form.courseId}
-                      options={courses}
+                      options={profile?.course && !courses.some((c) => c.id === profile.course.id)
+                        ? [...courses, profile.course]
+                        : courses}
                       placeholder="Choose a course"
                       error={fieldErrors.courseId}
                       onChange={(value) => {

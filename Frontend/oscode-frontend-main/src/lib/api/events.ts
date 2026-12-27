@@ -5,37 +5,14 @@ import { adminApiRequest } from "@/features/admin/admin-api";
 import { getDemoEvent, getDemoEvents, isDemoEventId, isDemoMode } from "@/lib/demo-events";
 
 async function publicEventRequest<T>(path: string): Promise<T> {
-  let response: Response | null = null;
-  let lastError: unknown = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
-    try {
-      const next = await fetch(path, {
-        cache: "default",
-        headers: { Accept: "application/json" },
-        signal: controller.signal,
-      });
-      if (next.status >= 500 && attempt < 2) {
-        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
-        continue;
-      }
-      response = next;
-      break;
-    } catch (error) {
-      lastError = error;
-      if (attempt < 2) {
-        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
-        continue;
-      }
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-  if (!response) {
-    if (lastError instanceof Error) {
-      throw new Error("The OSCode event service could not be reached. Check your connection and try again.");
-    }
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      cache: "default",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
     throw new Error("The OSCode event service could not be reached. Check your connection and try again.");
   }
   if (!response.ok) {

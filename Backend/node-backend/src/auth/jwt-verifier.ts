@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { loadEnv } from '../config/env.js';
 import {
   SilentAuthException,
@@ -17,7 +18,7 @@ export class JwtVerifier {
   private readonly jwksUri: string;
   private jwks?: ReturnType<typeof createRemoteJWKSet>;
 
-  constructor() {
+  constructor(private readonly prisma: PrismaService) {
     loadEnv();
     this.issuer =
       process.env.APP_SECURITY_SUPABASE_ISSUER_URI ??
@@ -69,24 +70,22 @@ export class JwtVerifier {
     }
     const userId = subject.toLowerCase();
 
-    const status = payload['app_account_status'];
-    if (status === 'DISABLED') {
-      throw new SilentAuthException();
-    }
-    const email = typeof payload['email'] === 'string' ? payload['email'] : null;
-    if (status === 'UNPROVISIONED') {
+    // Supabase's default tokens do not contain OSCode roles. Recheck membership
+    // on every protected request so role removals and suspensions apply immediately.
+    const email = typeof payload.email === 'string' ? payload.email : null;
+    const [account] = await this.prisma.$queryRaw<
+      { account_status: string; roles: string[] }[]
+    >`
+      SELECT u.account_status,
+        ARRAY(SELECT r.role_name::text FROM public.users_roles ur
+              JOIN public.roles r ON r.role_id = ur.role_id
+              WHERE ur.user_id = u.id ORDER BY r.role_id) AS roles
+      FROM public.users u WHERE u.id = ${userId}::uuid
+    `;
+    if (!account) {
       return { userId, roles: [], accountStatus: 'UNPROVISIONED', email };
     }
-    if (status !== 'ACTIVE') {
-      throw new SilentAuthException();
-    }
-
-    const rawRoles = payload['app_roles'];
-    const roles =
-      Array.isArray(rawRoles) && rawRoles.every((role) => typeof role === 'string')
-        ? (rawRoles as string[])
-        : [];
-
-    return { userId, roles, accountStatus: 'ACTIVE', email };
+    if (account.account_status !== 'ACTIVE') throw new SilentAuthException();
+    return { userId, roles: account.roles, accountStatus: 'ACTIVE', email };
   }
 }

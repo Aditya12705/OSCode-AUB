@@ -63,6 +63,11 @@ export class ProfilesController {
     return this.service.getByUserIdOptional(auth.userId);
   }
 
+  @Get('me/registrations')
+  history(@CurrentAuth() auth: AuthContext) {
+    return this.service.registrationHistory(auth.userId);
+  }
+
   @Get('me/qr')
   getPersonalQr(@CurrentAuth() auth: AuthContext) {
     return this.service.getPersonalQr(auth.userId);

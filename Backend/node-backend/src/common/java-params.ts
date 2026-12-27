@@ -10,11 +10,11 @@ export function javaIntParam(
   min?: number,
 ): number {
   if (!/^-?\d+$/.test(raw)) {
-    throw new Error('Method argument type mismatch');
+    throw validationError(`${method}.${field}`, 'must be an integer');
   }
   const value = Number(raw);
   if (!Number.isSafeInteger(value)) {
-    throw new Error('Method argument type mismatch');
+    throw validationError(`${method}.${field}`, 'must be an integer');
   }
   if (min !== undefined && value < min) {
     throw validationError(`${method}.${field}`, `must be greater than or equal to ${min}`);
@@ -33,9 +33,8 @@ export function javaOptionalIntQuery(
 }
 
 export function javaUuidParam(raw: string, _field: string): string {
-  void _field;
   if (!UUID_RE.test(raw)) {
-    throw new Error('Method argument type mismatch');
+    throw validationError(_field, 'must be a UUID');
   }
   return raw.toLowerCase();
 }
@@ -51,11 +50,11 @@ export function javaRange(
   let value = fallback;
   if (raw !== undefined) {
     if (!/^-?\d+$/.test(raw)) {
-      throw new Error('Method argument type mismatch');
+      throw validationError(`${method}.${field}`, 'must be an integer');
     }
     value = Number(raw);
     if (!Number.isSafeInteger(value)) {
-      throw new Error('Method argument type mismatch');
+      throw validationError(`${method}.${field}`, 'must be an integer');
     }
   }
   if (value < min) {

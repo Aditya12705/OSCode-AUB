@@ -48,6 +48,9 @@ export class AttendanceService {
       if (event.status === 'COMPLETED') {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
+      if (event.status !== 'PUBLISHED') {
+        throw attendanceError(409, 'EVENT_NOT_PUBLISHED', 'Attendance requires a published event');
+      }
       if (event.start_at.getTime() > now.getTime()) {
         throw attendanceError(409, 'EVENT_NOT_STARTED', 'Event has not started');
       }

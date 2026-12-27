@@ -1,8 +1,6 @@
-import { ApiError } from "./client";
+import { apiRequest } from "./client";
 import type { OsCodeEvent } from "./event-types";
-import { getAllPublicEvents } from "./events";
-import { getMyEventRegistration, type UserEventRegistration } from "./registrations";
-import { getMyEventAttendance } from "./attendance";
+import type { UserEventRegistration } from "./registrations";
 
 export type ProfileRegistrationItem = {
   event: OsCodeEvent;
@@ -19,41 +17,7 @@ export type ProfileEventHistory = {
 export async function getMyEventHistory(
   nowMs = Date.now(),
 ): Promise<ProfileEventHistory> {
-  const events = await getAllPublicEvents();
-  const settled = await Promise.allSettled(
-    events.map(async (event): Promise<ProfileRegistrationItem | null> => {
-      let registration: UserEventRegistration;
-      try {
-        registration = await getMyEventRegistration(event.eventId);
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return null;
-        throw error;
-      }
-      const end = Date.parse(event.endAt);
-      const isPast =
-        event.status === "COMPLETED" || (Number.isFinite(end) && end < nowMs);
-      let attended: boolean | null = null;
-      if (isPast) {
-        try {
-          attended = Boolean(await getMyEventAttendance(event.eventId));
-        } catch {
-          attended = null;
-        }
-      }
-      return { event, registration, attended };
-    }),
-  );
-
-  const items: ProfileRegistrationItem[] = [];
-  let failed = 0;
-  for (const result of settled) {
-    if (result.status === "fulfilled") {
-      if (result.value) items.push(result.value);
-    } else {
-      failed += 1;
-    }
-  }
-
+  const items = await apiRequest<ProfileRegistrationItem[]>("/api/v1/profiles/me/registrations");
   const isPastItem = (item: ProfileRegistrationItem) => {
     const end = Date.parse(item.event.endAt);
     return (
@@ -75,6 +39,6 @@ export async function getMyEventHistory(
         (a, b) =>
           Date.parse(b.event.startAt) - Date.parse(a.event.startAt),
       ),
-    failed,
+    failed: 0,
   };
 }

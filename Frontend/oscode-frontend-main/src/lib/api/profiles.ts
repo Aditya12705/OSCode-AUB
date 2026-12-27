@@ -7,25 +7,7 @@ export function getCurrentProfile() {
 }
 
 export function getCourses() {
-  return apiRequest<AcademicOption[]>(apiRoutes.courses).then((items) =>
-    items
-      .filter((item) => !/\be[\s-]?course\b/i.test(item.name))
-      .sort((a, b) => {
-        const rank = (name: string) => {
-          const normalized = name.trim().toLowerCase();
-          if (normalized.startsWith("ph.d")) return 100;
-          if (normalized === "other") return 101;
-          if (normalized === "b.tech") return 1;
-          if (normalized === "b.sc") return 2;
-          if (normalized === "bca") return 3;
-          if (normalized === "m.sc") return 4;
-          if (normalized === "m.tech") return 5;
-          if (normalized === "mca") return 6;
-          return 50;
-        };
-        return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
-      }),
-  );
+  return apiRequest<AcademicOption[]>(apiRoutes.courses);
 }
 
 export function getAcademicYears() {

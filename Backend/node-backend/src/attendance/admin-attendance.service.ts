@@ -47,6 +47,9 @@ export class AdminAttendanceService {
       if (event.status === 'COMPLETED') {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
+      if (event.status !== 'PUBLISHED') {
+        throw attendanceError(409, 'EVENT_NOT_PUBLISHED', 'Attendance requires a published event');
+      }
       if (event.start_at.getTime() > now.getTime()) {
         throw attendanceError(409, 'EVENT_NOT_STARTED', 'Event has not started');
       }
@@ -65,6 +68,9 @@ export class AdminAttendanceService {
         include: { users: true },
       });
       if (!profile) throw profileNotFoundForUser(claims.userId);
+      if (profile.users.account_status !== 'ACTIVE' || Number(profile.version) !== claims.version) {
+        throw attendanceError(403, 'INVALID_PERSONAL_QR', 'Ask the student to reopen their QR code');
+      }
       const inserted = await tx.$executeRaw`
         INSERT INTO public.attendances (event_id, user_id, marked_by, marked_at, status)
         VALUES (${BigInt(eventId)}, ${claims.userId}::uuid, ${adminId}::uuid, ${now}, 'PRESENT')
@@ -192,6 +198,9 @@ export class AdminAttendanceService {
       const now = nowLocal();
       if (event.status === 'COMPLETED') {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
+      }
+      if (event.status !== 'PUBLISHED') {
+        throw attendanceError(409, 'EVENT_NOT_PUBLISHED', 'Attendance requires a published event');
       }
       if (event.start_at.getTime() > now.getTime()) {
         throw attendanceError(409, 'EVENT_NOT_STARTED', 'Event has not started');
