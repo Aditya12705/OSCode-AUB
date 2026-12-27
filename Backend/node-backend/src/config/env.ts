@@ -36,6 +36,14 @@ export function normalizeDatabaseUrl(
   if (dbPassword) {
     url.password = dbPassword;
   }
+  // Supavisor uses Supabase's private CA. Keep certificate and hostname
+  // verification on. Public root from https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+  if (url.hostname.endsWith('.pooler.supabase.com')) {
+    url.searchParams.set('sslmode', 'verify-full');
+    if (!url.searchParams.has('sslrootcert')) {
+      url.searchParams.set('sslrootcert', path.join(here, 'prod-ca-2021.crt'));
+    }
+  }
   if (
     url.searchParams.get('sslmode') === 'require' &&
     !url.searchParams.has('uselibpqcompat')
