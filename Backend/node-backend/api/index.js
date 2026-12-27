@@ -8,7 +8,7 @@ let expressAppPromise;
 async function getApp() {
   if (!expressAppPromise) {
     expressAppPromise = (async () => {
-      const app = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
+      const app = await NestFactory.create(AppModule, { abortOnError: false, logger: ['error', 'warn'] });
       configureApp(app);
       await app.init();
       return app.getHttpAdapter().getInstance();
@@ -22,6 +22,14 @@ async function getApp() {
 }
 
 export default async function handler(req, res) {
+  // Never report a healthy service when production credentials are absent.
+  if (process.env.VERCEL && (!process.env.DATABASE_URL || !process.env.APP_ATTENDANCE_SIGNING_SECRET)) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'application/json');
+    res.statusCode = 503;
+    res.end(JSON.stringify({ status: 'UNAVAILABLE', code: 'SERVICE_NOT_CONFIGURED' }));
+    return;
+  }
   const app = await getApp();
   return app(req, res);
 }
