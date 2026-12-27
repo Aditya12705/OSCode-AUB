@@ -300,7 +300,6 @@ export function MatrixBackground() {
           const ch = randomChar();
           const drawX = baseX + offsetX;
           const drawY = baseY + offsetY;
-          
           if (inLogo) {
             if (energy > 0.35 || (dist >= 0 && dist < 1.5)) {
               ctx!.fillStyle = withAlpha(theme.text, 0.95);

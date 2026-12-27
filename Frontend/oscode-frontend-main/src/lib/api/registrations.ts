@@ -48,7 +48,6 @@ function withQuery(path: string, query: RegistrationListQuery) {
   const search = params.toString();
   return search ? `${path}?${search}` : path;
 }
-
 export function registerForEvent(eventId: number) {
   return apiRequest<UserEventRegistration>(userEventRegistrations(eventId), { method: "POST" });
 }

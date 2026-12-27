@@ -904,7 +904,6 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                         required
                         maxLength={120}
                         autoComplete="name"
-                        
                       />
                     </Field>
                     <Field
@@ -977,7 +976,6 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                       options={courses}
                       placeholder="Choose a course"
                       error={fieldErrors.courseId}
-                      
                       onChange={(value) => {
                         setForm((current) => ({
                           ...current,
@@ -1091,7 +1089,6 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                       options={academicYears}
                       placeholder="Choose an academic year"
                       error={fieldErrors.academicYearId}
-                      
                       onChange={(value) => setField("academicYearId", value)}
                     />
                   </Group>
@@ -1117,7 +1114,6 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                           className={`${inputClass} py-2 file:mr-4 file:border-0 file:bg-[var(--color-text)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-background)]`}
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          
                           onChange={(event) =>
                             chooseImage(event.target.files?.[0] ?? null)
                           }
@@ -1199,7 +1195,6 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
                           className="sr-only"
-                          
                           aria-invalid={Boolean(fieldErrors.image)}
                           aria-describedby={
                             fieldErrors.image ? "avatar-image-error" : undefined

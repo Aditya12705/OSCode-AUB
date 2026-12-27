@@ -23,7 +23,6 @@ class PersonalQrScanDto {
   @MaxLength(8192)
   token!: string;
 }
-
 @Roles('ADMIN')
 @Controller('api/admin/events/:eventId/attendance')
 export class AdminAttendanceController {
