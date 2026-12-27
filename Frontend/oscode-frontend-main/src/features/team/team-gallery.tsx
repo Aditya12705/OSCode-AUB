@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { EventLogoArtwork } from "@/features/events/event-logo-artwork";
 import { getTeamDirectory, type TeamMember } from "./team-data";
 import { isDemoMode } from "@/lib/demo-events";
 import { getPublicTeamMembers, type TeamMemberDto } from "@/lib/api/team";
@@ -15,12 +14,15 @@ export function TeamGallery() {
     demo ? getTeamDirectory().members : [],
   );
 
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(demo ? "ready" : "loading");
+
   useEffect(() => {
     if (demo) return;
     let active = true;
     void getPublicTeamMembers()
       .then((result) => {
         if (!active) return;
+        setStatus("ready");
         setMembers(
           result.map((member: TeamMemberDto) => ({
             name: member.name,
@@ -31,15 +33,13 @@ export function TeamGallery() {
           })),
         );
       })
-      .catch(() => undefined);
+      .catch(() => { if (active) setStatus("failed"); });
     return () => {
       active = false;
     };
   }, [demo]);
 
-  const cards = members.length > 0
-    ? members.slice(0, 6)
-    : [null, null, null, null];
+  const cards = members.slice(0, 6);
 
   return (
     <section
@@ -60,69 +60,61 @@ export function TeamGallery() {
               Say hello to the people behind the commits.
             </h2>
           </div>
-          <Link
+          {cards.length > 0 && <Link
             href="/team"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-text)] px-5 text-sm font-semibold text-[var(--color-background)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
           >
             See the whole team <ArrowUpRight size={15} aria-hidden />
-          </Link>
+          </Link>}
         </div>
 
-        <ul className="team-static-grid">
-          {cards.map((member, index) => (
-            <li
-              key={member ? `${member.name}-${member.role}` : `placeholder-${index}`}
-              className="home-team-card"
-              style={{ "--accent": "var(--color-accent)" } as CSSProperties}
-            >
-              <div className="home-team-card__media">
-                {member?.photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={member.photo}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 size-full object-cover object-center"
-                  />
-                ) : member ? (
-                  <span
-                    className="home-team-card__initials"
+        {cards.length === 0 ? (
+          <p role="status" className="mt-6 text-[var(--color-muted)]">
+            {status === "loading" ? "Loading team…" : status === "failed"
+              ? "The team directory is temporarily unavailable."
+              : "We’ll introduce the OSCode Amity Bengaluru team here soon."}
+          </p>
+        ) : (
+          <ul className="team-static-grid">
+            {cards.map((member, index) => (
+              <li
+                key={`${member.name}-${member.role}-${index}`}
+                className="home-team-card"
+                style={{ "--accent": "var(--color-accent)" } as CSSProperties}
+              >
+                <div className="home-team-card__media">
+                  {member.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={member.photo}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover object-center"
+                    />
+                  ) : (
+                    <span
+                      className="home-team-card__initials"
+                      style={{ fontFamily: "var(--font-serif)" }}
+                      aria-hidden
+                    >
+                      {initialsFor(member.name)}
+                    </span>
+                  )}
+                </div>
+                <div className="home-team-card__body">
+                  <h3
+                    className="home-team-card__name"
                     style={{ fontFamily: "var(--font-serif)" }}
-                    aria-hidden
                   >
-                    {initialsFor(member.name)}
-                  </span>
-                ) : (
-                  <EventLogoArtwork eventId={300 + index} />
-                )}
-              </div>
-              <div className="home-team-card__body">
-                {member ? (
-                  <>
-                    <h3
-                      className="home-team-card__name"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
-                      {member.name}
-                    </h3>
-                    <p className="home-team-card__role">{member.role}</p>
-                    <TeamSocialLinks member={member} className="mt-2" />
-                  </>
-                ) : (
-                  <>
-                    <p className="home-team-card__eyebrow">OSCode</p>
-                    <h3
-                      className="home-team-card__name"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
-                      Announcing soon
-                    </h3>
-                  </>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+                    {member.name}
+                  </h3>
+                  <p className="home-team-card__role">{member.role}</p>
+                  <TeamSocialLinks member={member} className="mt-2" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
