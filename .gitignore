@@ -1,0 +1,25 @@
+# Dependencies and generated build output
+**/node_modules/
+**/dist/
+**/target/
+**/.next/
+**/*.tsbuildinfo
+
+# Local environment files and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets.env
+
+# Editor and tool caches
+.vscode/
+.idea/
+.claude/
+.gemini/
+.opencode/
+.agent/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.log

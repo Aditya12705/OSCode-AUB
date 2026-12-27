@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+src/generated/
+.env
+.env.*
+!.env.example
+.env.local
+secrets.env
+.vercel

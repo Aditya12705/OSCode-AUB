@@ -1,0 +1,15 @@
+export const apiRoutes = {
+  currentUser: "/api/v1/users/me",
+  currentProfile: "/api/v1/profiles/me",
+  profileName: "/api/v1/profiles/me/name",
+  profileEnrollmentNumber: "/api/v1/profiles/me/enrollment-number",
+  profileCollegeEmail: "/api/v1/profiles/me/college-email",
+  profilePhoneNumber: "/api/v1/profiles/me/phone-number",
+  profileAcademicDetails: "/api/v1/profiles/me/academic-details",
+  profileImage: "/api/v1/profiles/me/profile-image",
+  profileQr: "/api/v1/profiles/me/qr",
+  courses: "/api/v1/academic-options/courses",
+  departments: "/api/v1/academic-options/departments",
+  specializations: "/api/v1/academic-options/specializations",
+  academicYears: "/api/v1/academic-options/academic-years",
+} as const;
