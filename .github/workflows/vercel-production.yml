@@ -2,10 +2,6 @@ name: Deploy OSCode to Vercel
 on:
   push:
     branches: [main]
-    paths:
-      - 'Backend/node-backend/**'
-      - 'Frontend/oscode-frontend-main/**'
-      - '.github/workflows/vercel-production.yml'
   workflow_dispatch:
 
 permissions: {}
