@@ -27,10 +27,27 @@ function parseEventId(raw: string): number {
   return Number(raw);
 }
 
+@Controller('api/attendance')
+export class PassController {
+  constructor(private readonly service: AttendanceService) {}
+
+  @Post('claim')
+  @HttpCode(200)
+  claim(@Body() body: AttendanceScanRequestDto) {
+    return this.service.claim(body.token);
+  }
+}
+
 @Roles('USER')
 @Controller('api/attendance')
 export class AttendanceController {
   constructor(private readonly service: AttendanceService) {}
+
+  @Post('redeem')
+  @HttpCode(200)
+  redeem(@CurrentAuth() auth: AuthContext, @Body() body: AttendanceScanRequestDto) {
+    return this.service.redeem(auth.userId, body.token);
+  }
 
   @Post('scan')
   @HttpCode(200)

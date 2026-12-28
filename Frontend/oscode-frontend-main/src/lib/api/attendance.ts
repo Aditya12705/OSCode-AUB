@@ -22,6 +22,7 @@ export type AttendanceMarkResult = {
 };
 
 export type AttendanceSession = {
+  code?: string | null;
   sessionId: string;
   eventId: number;
   active: boolean;

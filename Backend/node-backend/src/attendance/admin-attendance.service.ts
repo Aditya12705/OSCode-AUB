@@ -56,7 +56,7 @@ export class AdminAttendanceService {
       const registration = await tx.event_registrations.findFirst({
         where: { event_id: BigInt(eventId), user_id: claims.userId, status: 'CONFIRMED' },
       });
-      if (!registration) {
+      if (!event.walk_in && !registration) {
         throw attendanceError(
           403,
           'CONFIRMED_REGISTRATION_REQUIRED',
@@ -208,7 +208,7 @@ export class AdminAttendanceService {
       const registration = await tx.event_registrations.findFirst({
         where: { event_id: BigInt(eventId), user_id: userId, status: 'CONFIRMED' },
       });
-      if (!registration) {
+      if (!event.walk_in && !registration) {
         throw attendanceError(
           403,
           'CONFIRMED_REGISTRATION_REQUIRED',

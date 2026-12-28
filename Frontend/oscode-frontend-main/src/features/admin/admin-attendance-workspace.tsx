@@ -180,7 +180,7 @@ export function AdminAttendanceWorkspace() {
     }
   }
 
-  async function exportAttendance() {
+  async function exportAttendance(csv = false) {
     if (selectedEventId === null || !selectedEvent) return;
     setExportLoading(true);
     setFeedback(null);
@@ -213,9 +213,27 @@ export function AdminAttendanceWorkspace() {
           "College Email": profile?.collegeEmail || record.email || member?.user.email || "",
           Branch: profile?.department.name || "",
           Course: profile?.course.name || "",
+          Year: profile?.academicYear?.name || "",
+          Status: record.status,
+          "Check-in (IST)": record.markedAt,
         };
       });
 
+      if (csv) {
+        const quote = (v: string) => {
+          const safe = /^[\s]*[=+@-]/.test(v) ? "'" + v : v;
+          return '"' + safe.replaceAll('"', '""') + '"';
+        };
+        const body = [Object.keys(rows[0]), ...rows.map(row => Object.values(row))]
+          .map(row => row.map(quote).join(",")).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF", body], { type: "text/csv;charset=utf-8" }));
+        a.download = "attendance-" + selectedEventId + ".csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        setFeedback({kind:"success", message: "Exported " + rows.length + " attendees to CSV."});
+        return;
+      }
       const sheet = XLSX.utils.json_to_sheet(rows, {
         header: ["Name", "Enrollment Number", "College Email", "Branch", "Course"],
       });
@@ -271,6 +289,9 @@ export function AdminAttendanceWorkspace() {
       <section className="flex flex-wrap items-end gap-4 rounded-[var(--radius-card)] border border-ink/10 bg-[var(--color-raised)] p-4 sm:p-5">
         <label className="grid min-w-64 flex-1 gap-1.5 text-xs font-semibold text-ink/60">Select event<select value={selectedEventId ?? ""} onChange={(event) => chooseEvent(event.target.value)} disabled={eventsLoading || Boolean(eventsError)} className={`${inputClass} w-full`}><option value="">{eventsLoading ? "Loading events..." : "Choose an event"}</option>{events.map((event) => <option key={event.eventId} value={event.eventId}>{event.title} - ID {event.eventId} - {event.status}</option>)}</select></label>
         {selectedEvent && <div className="min-h-11 rounded-[var(--radius-card)] bg-[var(--color-raised)] px-4 py-2.5 text-sm"><span className="text-xs font-semibold text-ink/45">Selected</span><p className="font-semibold">{selectedEvent.title}</p></div>}
+        {selectedEvent && <button type="button" disabled={exportLoading}
+          onClick={() => void exportAttendance(true)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-lime px-4 text-sm font-bold text-ink"><Download size={15}/> Download CSV</button>}
         {selectedEventDone && (
           <button
             type="button"
@@ -291,9 +312,9 @@ export function AdminAttendanceWorkspace() {
         <AdminQrScanPanel eventId={selectedEventId} onMarked={refreshAttendance} />
 
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Metric label="Confirmed registrations" value={summary?.totalConfirmedRegistrations ?? null} icon={<Users size={17}/>}/>
+          {!selectedEvent?.walkIn && <Metric label="Confirmed registrations" value={summary?.totalConfirmedRegistrations ?? null} icon={<Users size={17}/>}/>}
           <Metric label="Present" value={summary?.totalPresent ?? null} icon={<UserCheck size={17}/>}/>
-          <Metric label="Not present" value={summary?.totalNotPresent ?? null} icon={<Clock3 size={17}/>}/>
+          {!selectedEvent?.walkIn && <Metric label="Not present" value={summary?.totalNotPresent ?? null} icon={<Clock3 size={17}/>}/>}
         </section>
         {summaryLoading && <p role="status" className="text-xs text-ink/50">Refreshing event summary...</p>}
         {summaryError && <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-coral/25 bg-coral/8 p-3 text-sm text-coral"><p role="alert">{summaryError}</p><button type="button" onClick={refreshAttendance} className="font-bold underline">Retry</button></div>}

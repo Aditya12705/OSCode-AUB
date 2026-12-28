@@ -398,10 +398,16 @@ export function PublicEventDetail({ eventId }: { eventId: number }) {
 
               <aside className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1">
                 <div className="lg:sticky lg:top-28">
-                  <EventRegistrationPanel
+                  {event.walkIn ? (
+                    <div className="rounded-2xl border border-[var(--color-border)] p-6">
+                      <h2 className="text-2xl font-semibold">Attendance at the venue</h2>
+                      <p className="my-4">No second registration needed. Complete your profile, then use your phone camera to scan the QR displayed in the auditorium.</p>
+                      <Link className="font-semibold underline" href="/profile">Check my profile</Link>
+                    </div>
+                  ) : <EventRegistrationPanel
                     event={event}
                     onRegistrationChanged={refreshEvent}
-                  />
+                  />}
                   {isDemoMode() && isDemoEventId(event.eventId) && (
                     <p className="mt-3 font-mono text-[0.58rem] leading-relaxed tracking-[0.08em] text-[var(--color-muted)] uppercase">
                       Demo preview · local only

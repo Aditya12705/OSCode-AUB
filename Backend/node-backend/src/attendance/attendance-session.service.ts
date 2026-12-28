@@ -16,6 +16,7 @@ export interface AttendanceSessionResponse {
   sessionId: string;
   eventId: number;
   active: boolean;
+  code: string | null;
   token: string | null;
   tokenIssuedAt: string | null;
   tokenExpiresAt: string | null;
@@ -54,8 +55,8 @@ export class AttendanceSessionService {
           'Attendance session has been ended by an admin',
         );
       }
-      const rotated = await this.rotateIfExpired(tx, session, now);
-      return this.toResponse(rotated, eventId);
+      const rotated = await this.rotateIfExpired(tx, session, now, event.walk_in);
+      return this.toResponse(rotated, eventId, event.walk_in);
     });
     if (outcome instanceof AppException) throw outcome;
     return outcome;
@@ -76,8 +77,8 @@ export class AttendanceSessionService {
           'Attendance session has been ended by an admin',
         );
       }
-      const rotated = await this.rotateIfExpired(tx, session, nowLocal());
-      return this.toResponse(rotated, eventId);
+      const rotated = await this.rotateIfExpired(tx, session, nowLocal(), event.walk_in);
+      return this.toResponse(rotated, eventId, event.walk_in);
     });
     if (outcome instanceof AppException) throw outcome;
     return outcome;
@@ -102,7 +103,7 @@ export class AttendanceSessionService {
             Math.floor(now.getTime() / 1000) * 1000,
           );
           const expiresAt = new Date(
-            issuedAt.getTime() + TOKEN_VALIDITY_SECONDS * 1000,
+            issuedAt.getTime() + (event.walk_in ? 30 : TOKEN_VALIDITY_SECONDS) * 1000,
           );
           const updated = await tx.attendance_sessions.update({
             where: { event_id: BigInt(eventId) },
@@ -114,20 +115,21 @@ export class AttendanceSessionService {
               updated_at: now,
             },
           });
-          return this.toResponse(updated, eventId);
+          return this.toResponse(updated, eventId, event.walk_in);
         }
         const updated = await tx.attendance_sessions.update({
           where: { event_id: BigInt(eventId) },
           data: { active: true, updated_at: now },
         });
-        const rotated = await this.rotateIfExpired(tx, updated, now);
-        return this.toResponse(rotated, eventId);
+        const rotated = await this.rotateIfExpired(tx, updated, now, event.walk_in);
+        return this.toResponse(rotated, eventId, event.walk_in);
       }
       const updated = await tx.attendance_sessions.update({
         where: { event_id: BigInt(eventId) },
         data: { active: false, updated_at: now },
       });
-      return this.toResponse(updated, eventId);
+      await tx.$executeRaw`DELETE FROM public.attendance_passes WHERE session_id = ${session.session_id}::uuid OR expires_at <= now()`;
+      return this.toResponse(updated, eventId, event.walk_in);
     });
     if (outcome instanceof AppException) throw outcome;
     return outcome;
@@ -152,7 +154,7 @@ export class AttendanceSessionService {
       if (session instanceof AppException) return;
       if (!session.active) return;
       const now = nowLocal();
-      if (event.status === 'COMPLETED') {
+      if (event.status === 'COMPLETED' || (event.walk_in && event.end_at <= now)) {
         await tx.attendance_sessions.update({
           where: { session_id: session.session_id },
           data: { active: false, updated_at: now },
@@ -162,7 +164,7 @@ export class AttendanceSessionService {
       if (event.start_at.getTime() > now.getTime()) {
         return;
       }
-      await this.rotateIfExpired(tx, session, now);
+      await this.rotateIfExpired(tx, session, now, event.walk_in);
     });
   }
 
@@ -219,10 +221,10 @@ export class AttendanceSessionService {
 
   private async ensureEventCanHaveSession(
     tx: Tx,
-    event: { status: string; start_at: Date; event_id: bigint },
+    event: { status: string; start_at: Date; end_at: Date; walk_in: boolean; event_id: bigint },
   ): Promise<AppException | null> {
     const now = nowLocal();
-    if (event.status === 'COMPLETED') {
+    if (event.status === 'COMPLETED' || (event.walk_in && event.end_at <= now)) {
       await tx.attendance_sessions.updateMany({
         where: { event_id: event.event_id },
         data: { active: false, updated_at: now },
@@ -254,6 +256,7 @@ export class AttendanceSessionService {
       token_expires_at: Date | null;
     },
     now: Date,
+    walkIn: boolean,
   ) {
     if (
       session.current_token_id === null ||
@@ -262,7 +265,7 @@ export class AttendanceSessionService {
     ) {
       const issuedAt = new Date(Math.floor(now.getTime() / 1000) * 1000);
       const expiresAt = new Date(
-        issuedAt.getTime() + TOKEN_VALIDITY_SECONDS * 1000,
+        issuedAt.getTime() + (walkIn ? 30 : TOKEN_VALIDITY_SECONDS) * 1000,
       );
       return tx.attendance_sessions.update({
         where: { event_id: session.event_id },
@@ -290,6 +293,7 @@ export class AttendanceSessionService {
       updated_at: Date;
     },
     eventId: number,
+    walkIn: boolean,
   ): AttendanceSessionResponse {
     const token =
       session.active &&
@@ -308,6 +312,7 @@ export class AttendanceSessionService {
       sessionId: session.session_id,
       eventId,
       active: session.active,
+      code: walkIn && session.active && session.current_token_id ? Buffer.from(session.current_token_id.replaceAll("-", ""), "hex").toString("base64url") : null,
       token,
       tokenIssuedAt: formatLocalDateTime(session.token_issued_at),
       tokenExpiresAt: formatLocalDateTime(session.token_expires_at),

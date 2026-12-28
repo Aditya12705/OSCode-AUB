@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AttendanceTokenService } from './attendance-token.service.js';
@@ -31,6 +32,60 @@ export class AttendanceService {
     private readonly qrService: AttendanceTokenService,
   ) {}
 
+  async claim(code: string) {
+    const invalid = () => attendanceError(410, 'QR_EXPIRED', 'Scan the latest QR on the screen.');
+    if (!/^[A-Za-z0-9_-]{22}$/.test(code)) throw invalid();
+    const raw = Buffer.from(code, 'base64url');
+    if (raw.toString('base64url') !== code) throw invalid();
+    const id = raw.toString('hex');
+    const token = randomBytes(32).toString('base64url');
+    const digest = createHash('sha256').update(token).digest('hex');
+    const rows = await this.prisma.$queryRaw<{ event_id: bigint }[]>`
+      WITH live AS (
+        SELECT s.session_id, e.event_id
+        FROM public.attendance_sessions s JOIN public.events e USING(event_id)
+        WHERE s.current_token_id = ${id}::uuid AND s.active AND e.walk_in AND e.status='PUBLISHED'
+          AND (now() AT TIME ZONE 'Asia/Kolkata') >= e.start_at
+          AND (now() AT TIME ZONE 'Asia/Kolkata') < least(e.end_at,s.token_expires_at)
+          AND s.token_expires_at IS NOT NULL FOR SHARE OF s
+      ), issued AS (
+        INSERT INTO public.attendance_passes(digest, session_id, expires_at)
+        SELECT ${digest}, session_id, now()+interval '10 minutes' FROM live RETURNING session_id
+      ) SELECT event_id FROM issued JOIN live USING(session_id)
+    `;
+    if (!rows.length) throw invalid();
+    return { token, eventId: Number(rows[0].event_id) };
+  }
+
+  async redeem(studentId: string, token: string) {
+    const digest = createHash('sha256').update(token).digest('hex');
+    const rows = await this.prisma.$queryRaw<{ event_id: bigint; title: string; inserted: boolean }[]>`
+      WITH eligible AS (
+        SELECT e.event_id, e.title, s.session_id
+        FROM public.attendance_passes p JOIN public.attendance_sessions s USING(session_id)
+        JOIN public.events e USING(event_id)
+        JOIN public.profiles f ON f.id=${studentId}::uuid
+        WHERE p.digest=${digest} AND p.expires_at>now() AND s.active
+          AND e.walk_in AND e.status='PUBLISHED' AND e.start_at <= (now() AT TIME ZONE 'Asia/Kolkata')
+          AND (now() AT TIME ZONE 'Asia/Kolkata') < e.end_at
+          AND btrim(f.full_name)<>'' AND btrim(f.enrollment_number)<>'' AND btrim(f.phone_number)<>''
+          AND f.course_id IS NOT NULL AND f.department_id IS NOT NULL AND f.academic_year_id IS NOT NULL
+        FOR SHARE OF s,e
+      ), redeemed AS (
+        UPDATE public.attendance_passes p SET redeemed_by=${studentId}::uuid FROM eligible e
+        WHERE p.digest=${digest} AND p.session_id=e.session_id
+          AND (p.redeemed_by IS NULL OR p.redeemed_by=${studentId}::uuid)
+        RETURNING e.event_id, e.title
+      ), marked AS (
+        INSERT INTO public.attendances(event_id,user_id,marked_at,status)
+        SELECT event_id,${studentId}::uuid,now() AT TIME ZONE 'Asia/Kolkata','PRESENT' FROM redeemed
+        ON CONFLICT(event_id,user_id) DO NOTHING RETURNING event_id
+      ) SELECT event_id,title,EXISTS(SELECT 1 FROM marked) AS inserted FROM redeemed
+    `;
+    if (!rows.length) throw attendanceError(410, 'PASS_INACTIVE', 'Check your profile and scan the current QR again.');
+    return { eventId: Number(rows[0].event_id), title: rows[0].title, alreadyMarked: !rows[0].inserted };
+  }
+
   async scan(
     studentId: string,
     rawQr: string,
@@ -45,7 +100,7 @@ export class AttendanceService {
         throw eventNotFound(claims.eventId);
       }
       const now = nowLocal();
-      if (event.status === 'COMPLETED') {
+      if (event.status === 'COMPLETED' || (event.walk_in && event.end_at <= now)) {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
       if (event.status !== 'PUBLISHED') {
@@ -83,7 +138,7 @@ export class AttendanceService {
           status: 'CONFIRMED',
         },
       });
-      if (!registration) {
+      if (!event.walk_in && !registration) {
         throw attendanceError(
           403,
           'CONFIRMED_REGISTRATION_REQUIRED',

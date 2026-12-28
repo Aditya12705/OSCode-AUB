@@ -14,6 +14,7 @@ export type EventHost = {
 };
 
 export type OsCodeEvent = {
+  walkIn?: boolean;
   eventId: number;
   title: string;
   description: string | null;

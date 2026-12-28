@@ -2,7 +2,7 @@ import type { EventStatus, OsCodeEvent } from "@/lib/api/event-types";
 
 type RegistrationEvent = Pick<
   OsCodeEvent,
-  "status" | "registrationDeadline" | "capacity" | "total_registered"
+  "status" | "registrationDeadline" | "capacity" | "total_registered" | "walkIn"
 >;
 
 /**
@@ -13,7 +13,7 @@ export function isRegistrationOpen(
   event: RegistrationEvent,
   nowMs: number,
 ): boolean {
-  if (event.status !== "PUBLISHED") return false;
+  if (event.walkIn || event.status !== "PUBLISHED") return false;
   const deadline = Date.parse(event.registrationDeadline);
   if (!Number.isFinite(deadline) || deadline < nowMs) return false;
   if (
@@ -107,6 +107,7 @@ export function formatEventDateShort(value: string) {
 }
 
 export type EventDisplayStatus =
+  | "QR check-in"
   | "Registration open"
   | "Full"
   | "Closed"
@@ -123,6 +124,7 @@ export function getEventDisplayStatus(
   if (event.status === "COMPLETED") return "Past";
   if (Number.isFinite(end) && end < nowMs) return "Past";
   if (event.status !== "PUBLISHED") return "Closed";
+  if (event.walkIn) return "QR check-in";
   if (
     typeof event.capacity === "number" &&
     typeof event.total_registered === "number" &&

@@ -196,6 +196,13 @@ export function EventAttendanceCheckIn({ event }: { event: OsCodeEvent }) {
 
   const onScannedToken = useCallback(
     (token: string) => {
+      if (token.startsWith(window.location.origin + "/a/")) {
+        const url = new URL(token);
+        if (/^\/a\/[A-Za-z0-9_-]{22}$/.test(url.pathname)) {
+          window.location.assign(url.pathname);
+          return;
+        }
+      }
       void submitToken(token);
     },
     [submitToken],
@@ -318,8 +325,7 @@ export function EventAttendanceCheckIn({ event }: { event: OsCodeEvent }) {
           ) : (
             <>
               <p className="mt-2 text-sm leading-relaxed text-muted-dark">
-                Scan the current QR code shown by an event admin. A confirmed
-                registration is required.
+                {event.walkIn ? "Scan the projected QR with your phone camera or use the scanner below. No second registration is needed." : "Scan the current QR code shown by an event admin. A confirmed registration is required."}
               </p>
               <button
                 type="button"

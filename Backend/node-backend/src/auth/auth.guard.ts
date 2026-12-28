@@ -19,6 +19,7 @@ const USER_ADMIN = ['USER', 'ADMIN'];
 export function resolveAccessRule(method: string, rawPath: string): AccessRule {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
 
+  if (method === 'POST' && path === '/api/attendance/claim') return { kind: 'public' };
   if (method === 'GET' && path === '/api/v1/health') {
     return { kind: 'public' };
   }

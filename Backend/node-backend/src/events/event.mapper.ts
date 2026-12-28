@@ -28,6 +28,7 @@ export interface HostProfileResponse {
 }
 
 export interface EventResponse {
+  walkIn: boolean;
   eventId: number;
   title: string;
   description: string | null;
@@ -48,6 +49,7 @@ export interface EventResponse {
 }
 
 interface EventRow {
+  walk_in?: boolean;
   event_id: bigint;
   title: string;
   description: string | null;
@@ -91,6 +93,7 @@ export function toEventResponse(
   });
   return {
     eventId: Number(event.event_id),
+    walkIn: event.walk_in === true,
     title: event.title,
     description: event.description,
     venue: event.venue,
