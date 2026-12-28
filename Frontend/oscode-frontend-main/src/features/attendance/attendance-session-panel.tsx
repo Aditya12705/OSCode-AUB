@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { compactQr } from "./qr-wire";
 import { QRCodeSVG } from "qrcode.react";
 import { LoaderCircle, QrCode, RotateCcw, ShieldCheck, Square, Play } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
@@ -13,6 +14,7 @@ function formatDate(value: string) {
 }
 
 export function AttendanceSessionPanel({ eventId, eventStatus }: { eventId: number; eventStatus: EventStatus }) {
+  const projector = useRef<HTMLDialogElement>(null);
   const [session, setSession] = useState<AttendanceSession | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,6 +118,23 @@ export function AttendanceSessionPanel({ eventId, eventStatus }: { eventId: numb
           <p className="max-w-xl text-sm leading-relaxed text-ivory/70">OSCode issues the signed QR token. It expires after 12 seconds and rotates automatically from the backend. Only the QR value is displayed; the signing secret stays on the server.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {eventStatus !== "PUBLISHED" ? <p className="text-sm text-ivory/60">Publish the event before starting its attendance QR session.</p> : !session ? <button type="button" disabled={busy} onClick={() => void openSession()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 text-sm font-bold text-ink disabled:opacity-50">{busy ? <LoaderCircle size={15} className="animate-spin"/> : <QrCode size={16}/>} Open attendance session</button> : !session.active ? <button type="button" disabled={busy} onClick={() => void resumeSession()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 text-sm font-bold text-ink disabled:opacity-50">{busy ? <LoaderCircle size={15} className="animate-spin"/> : <Play size={15}/>} Resume session</button> : <>
+              <button type="button" className="min-h-11 rounded-full bg-lime px-5 text-sm font-bold text-ink" onClick={() => {
+                const dialog = projector.current;
+                if (!dialog) return;
+                dialog.showModal();
+                void dialog.requestFullscreen?.().catch(() => undefined);
+              }}>Project QR</button>
+              <dialog ref={projector} aria-label="Project attendance QR"
+                className="fixed inset-0 m-auto h-dvh max-h-none w-screen max-w-none bg-white p-0 text-black backdrop:bg-white"
+                onClose={() => { if (document.fullscreenElement === projector.current && document.fullscreenElement) void document.exitFullscreen(); }}>
+                <div className="grid h-full place-items-center">
+                  {error ? <p>Refreshing connection…</p> :
+                    <QRCodeSVG value={compactQr(session.token)} size={1024} level="M" marginSize={4}
+                      style={{width: "min(100vw, 100dvh)", height: "min(100vw, 100dvh)"}} />}
+                  <button type="button" className="absolute right-1 top-1 rounded-full border bg-white px-2 py-1 text-sm"
+                    onClick={() => projector.current?.close()}>Close</button>
+                </div>
+              </dialog>
               <button type="button" disabled={busy} onClick={() => void refreshToken()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-border)] px-4 text-sm font-semibold text-ivory/85 hover:bg-[var(--color-text)]/8 disabled:opacity-50"><RotateCcw size={15}/> Refresh token</button>
               <button type="button" disabled={busy} onClick={() => void endSession()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-coral/35 px-4 text-sm font-semibold text-coral hover:bg-coral/10 disabled:opacity-50"><Square size={13}/> End session</button>
             </>}
@@ -123,7 +142,7 @@ export function AttendanceSessionPanel({ eventId, eventStatus }: { eventId: numb
           {session && <dl className="mt-5 grid gap-2 text-xs text-ivory/60 sm:grid-cols-2"><div><dt className="inline">Session: </dt><dd className="inline break-all font-mono">{session.sessionId}</dd></div><div><dt className="inline">Token issued: </dt><dd className="inline">{formatDate(session.tokenIssuedAt)}</dd></div><div><dt className="inline">Token expires: </dt><dd className="inline">{formatDate(session.tokenExpiresAt)}</dd></div><div><dt className="inline">Event: </dt><dd className="inline">{session.eventId}</dd></div></dl>}
         </div>
         <div className="grid min-h-56 place-items-center rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-accent-soft)] p-5">
-          {eventStatus === "PUBLISHED" && session?.active ? <div className="text-center"><div className="mx-auto grid size-[min(68vw,16rem)] place-items-center rounded-[var(--radius-card)] bg-[var(--color-raised)] p-2 sm:size-64"><QRCodeSVG value={session.token} size={232} level="M" marginSize={4} title={`OSCode attendance QR for event ${eventId}`} className="size-full"/></div><p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-lime"><ShieldCheck size={14}/> Signed, short-lived event token</p></div> : <div className="max-w-xs text-center"><span className="mx-auto grid size-12 place-items-center rounded-[var(--radius-card)] bg-[var(--color-accent-soft)] text-ivory/60"><QrCode size={22}/></span><p className="mt-3 text-sm font-semibold">{eventStatus !== "PUBLISHED" ? "Event not published" : session ? "Session ended" : "No active QR session"}</p><p className="mt-1 text-xs leading-relaxed text-ivory/50">{eventStatus !== "PUBLISHED" ? "Publish the event to enable its attendance QR." : "Start the attendance session after the event begins to show the current check-in code."}</p></div>}
+          {eventStatus === "PUBLISHED" && session?.active ? <div className="text-center"><div className="mx-auto grid size-[min(68vw,16rem)] place-items-center rounded-[var(--radius-card)] bg-[var(--color-raised)] p-2 sm:size-64"><QRCodeSVG value={compactQr(session.token)} size={232} level="M" marginSize={4} title={`OSCode attendance QR for event ${eventId}`} className="size-full"/></div><p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-lime"><ShieldCheck size={14}/> Signed, short-lived event token</p></div> : <div className="max-w-xs text-center"><span className="mx-auto grid size-12 place-items-center rounded-[var(--radius-card)] bg-[var(--color-accent-soft)] text-ivory/60"><QrCode size={22}/></span><p className="mt-3 text-sm font-semibold">{eventStatus !== "PUBLISHED" ? "Event not published" : session ? "Session ended" : "No active QR session"}</p><p className="mt-1 text-xs leading-relaxed text-ivory/50">{eventStatus !== "PUBLISHED" ? "Publish the event to enable its attendance QR." : "Start the attendance session after the event begins to show the current check-in code."}</p></div>}
         </div>
       </div>
       {statusMessage && <p role="status" className="border-t border-[var(--color-border)] px-5 py-3 text-sm text-lime sm:px-6">{statusMessage}</p>}

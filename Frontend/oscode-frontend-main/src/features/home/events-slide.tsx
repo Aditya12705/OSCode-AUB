@@ -13,6 +13,7 @@ import {
   getEventDisplayStatus,
 } from "@/features/events/event-presentation";
 import { EventCountdown } from "@/features/events/event-countdown";
+import { EventImage, resolveEventImageUrl } from "@/features/events/event-image";
 import { EventLogoArtwork } from "@/features/events/event-logo-artwork";
 import { useNowMs } from "@/lib/use-now";
 
@@ -116,7 +117,7 @@ export function EventsSlide() {
                 <div className="h-10 w-3/4 bg-[var(--color-accent-soft)]" />
                 <div className="h-4 w-52 bg-[var(--color-accent-soft)]" />
               </div>
-              <div className="aspect-[4/3] w-full max-w-[17rem] bg-[var(--color-surface)] lg:col-span-3 lg:ml-auto" />
+              <div className="aspect-[3/1] w-full max-w-[17rem] bg-[var(--color-surface)] lg:col-span-3 lg:ml-auto" />
             </div>
           )}
 
@@ -135,7 +136,7 @@ export function EventsSlide() {
           )}
 
           {loaded && !error && nextEvent && (
-            <article className="mt-7 grid gap-6 border-b border-[var(--color-border)] pb-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <article className="mt-7 grid gap-6 border-b border-[var(--color-border)] pb-8 lg:grid-cols-12 lg:items-start lg:gap-10">
               <div className="lg:col-span-3">
                 <p className="font-mono text-[0.62rem] tracking-[0.18em] text-[var(--color-accent)] uppercase">
                   Next event
@@ -206,9 +207,14 @@ export function EventsSlide() {
               <div className="lg:col-span-4">
                 <Link
                   href={`/events/${nextEvent.eventId}`}
-                  className="relative block aspect-[4/3] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-background)] transition-opacity hover:opacity-90 lg:ml-auto lg:max-w-[21rem]"
+                  className="relative block aspect-[3/1] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-background)] transition-opacity hover:opacity-90 lg:ml-auto lg:max-w-[28rem]"
                 >
-                  <EventLogoArtwork eventId={nextEvent.eventId} />
+                  <EventImage
+                    src={resolveEventImageUrl(nextEvent.bannerUrl || nextEvent.images?.[0])}
+                    alt={nextEvent.title}
+                    className="object-contain"
+                    fallback={<EventLogoArtwork eventId={nextEvent.eventId} />}
+                  />
                 </Link>
               </div>
             </article>

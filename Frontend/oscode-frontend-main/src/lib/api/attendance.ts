@@ -1,3 +1,4 @@
+import { expandQr } from "@/features/attendance/qr-wire";
 import { ApiError, apiRequest } from "./client";
 import { adminApiRequest } from "@/features/admin/admin-api";
 
@@ -75,7 +76,7 @@ export function scanAttendance(token: string) {
   return apiRequest<AttendanceMarkResult>("/api/attendance/scan", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify({ token: expandQr(token) }),
   });
 }
 
