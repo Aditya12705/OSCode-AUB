@@ -1,5 +1,6 @@
 export const adminNavigation = [
   { label: "Dashboard", href: "/admin", key: "dashboard" },
+  { label: "Live quizzes", href: "/admin/quizzes", key: "quizzes" },
   { label: "Members", href: "/admin/profiles", key: "profiles" },
   { label: "Event management", href: "/admin/events", key: "events" },
   { label: "Event registrations", href: "/admin/registrations", key: "registrations" },

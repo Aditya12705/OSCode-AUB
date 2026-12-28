@@ -15,6 +15,7 @@ import { getAdminMetrics, type AdminMetrics } from "@/lib/api/admin-metrics";
 import { isDemoMode } from "@/lib/demo-events";
 
 const QUICK_LINKS = [
+  { href: "/admin/quizzes", label: "Live quizzes", description: "Build a quiz, host each question and export the leaderboard.", icon: ClipboardCheck },
   {
     href: "/admin/events",
     label: "Events",

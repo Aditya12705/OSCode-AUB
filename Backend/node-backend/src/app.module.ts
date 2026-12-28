@@ -1,3 +1,4 @@
+import { QuizController, QuizAdminController } from './quiz/quiz.controller.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -23,6 +24,6 @@ import { AdminMetricsModule } from './admin-metrics/admin-metrics.module.js';
 
 @Module({
   imports: [PrismaModule, AuthModule, StorageModule, TeamMembersModule, UsersModule, AcademicOptionsModule, ProfilesModule, EventsModule, RegistrationsModule, AdminUsersModule, AdminEventsModule, AdminSpeakersModule, AdminRegistrationsModule, AdminProfilesModule, AttendanceModule, SchedulerModule, GalleryModule, ProjectsModule, AdminMetricsModule, NotFoundModule],
-  controllers: [HealthController],
+  controllers: [HealthController, QuizAdminController, QuizController],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 "use client";
 
+import { QuizInvite } from "@/features/quiz/live";
 import { useEffect, type MouseEvent } from "react";
 import Link from "next/link";
 import {
@@ -89,6 +90,7 @@ export function LandingPage() {
         <div className="page">
           <div aria-hidden className="h-[72px] shrink-0" />
 
+          <QuizInvite />
           <div className="hero-meta anim" data-hero-dim style={{ ["--d" as string]: "0.08s" }}>
             <span>{siteData.brand.name}</span>
             <span aria-hidden className="hero-meta-dot">•</span>

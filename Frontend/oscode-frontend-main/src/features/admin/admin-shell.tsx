@@ -29,6 +29,7 @@ import { adminNavigation } from "./navigation";
 
 const iconByKey = {
   dashboard: LayoutDashboard,
+  quizzes: ClipboardCheck,
   profiles: Users,
   events: CalendarDays,
   registrations: ClipboardList,
