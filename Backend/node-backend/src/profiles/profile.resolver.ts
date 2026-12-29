@@ -68,6 +68,28 @@ export async function resolveAcademicReferences(
         name: departmentName,
       },
     });
+  } else if (/^other$/i.test(department.name)) {
+    // "Other" in the branch list: the student types their own department.
+    const departmentName = customDepartmentName?.trim();
+    if (!departmentName) {
+      throw invalidProfileInput('Enter your department or branch');
+    }
+    if (/^other$/i.test(departmentName)) {
+      throw invalidProfileInput('Enter your department or branch');
+    }
+    department = await prisma.departments.upsert({
+      where: {
+        course_id_name: {
+          course_id: course.course_id,
+          name: departmentName,
+        },
+      },
+      update: {},
+      create: {
+        course_id: course.course_id,
+        name: departmentName,
+      },
+    });
   }
   let specialization: { specialization_id: bigint; department_id: bigint } | null =
     null;

@@ -286,6 +286,11 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
   const isOtherCourse = /^other$/i.test(
     courses.find((item) => String(item.id) === form.courseId)?.name ?? "",
   );
+  const isOtherDepartment = /^other$/i.test(
+    departments.find((item) => String(item.id) === form.departmentId)?.name ??
+      "",
+  );
+  const needsCustomDepartment = isOtherCourse || isOtherDepartment;
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -451,9 +456,9 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
       customCourseName: /^other$/i.test(
         courses.find((item) => String(item.id) === form.courseId)?.name ?? "",
       ) ? form.customCourseName.trim() : undefined,
-      customDepartmentName: /^other$/i.test(
-        courses.find((item) => String(item.id) === form.courseId)?.name ?? "",
-      ) ? form.customDepartmentName.trim() : undefined,
+      customDepartmentName: needsCustomDepartment
+        ? form.customDepartmentName.trim()
+        : undefined,
       specializationId: form.specializationId
         ? Number(form.specializationId)
         : null,
@@ -1043,7 +1048,7 @@ function ProfileWorkspaceContent({ previewMode = false }: { previewMode?: boolea
                         setError(null);
                       }}
                     />
-                    {isOtherCourse && (
+                    {needsCustomDepartment && (
                       <Field
                         id="customDepartmentName"
                         label="Enter your department or branch"

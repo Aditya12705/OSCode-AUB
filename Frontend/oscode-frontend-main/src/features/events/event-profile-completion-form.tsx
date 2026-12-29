@@ -106,6 +106,11 @@ export function EventProfileCompletionForm({
     (item) => String(item.id) === fields.courseId,
   );
   const isOtherCourse = /^other$/i.test(selectedCourse?.name ?? "");
+  const isOtherDepartment = /^other$/i.test(
+    currentDepartments.find((item) => String(item.id) === fields.departmentId)
+      ?.name ?? "",
+  );
+  const needsCustomDepartment = isOtherCourse || isOtherDepartment;
 
   useEffect(() => {
     let active = true;
@@ -182,7 +187,7 @@ export function EventProfileCompletionForm({
           customCourseName: isOtherCourse
             ? fields.customCourseName.trim()
             : undefined,
-          customDepartmentName: isOtherCourse
+          customDepartmentName: needsCustomDepartment
             ? fields.customDepartmentName.trim()
             : undefined,
           specializationId: null,
@@ -216,7 +221,7 @@ export function EventProfileCompletionForm({
             customCourseName: isOtherCourse
               ? fields.customCourseName.trim()
               : undefined,
-            customDepartmentName: isOtherCourse
+            customDepartmentName: needsCustomDepartment
               ? fields.customDepartmentName.trim()
               : undefined,
           });
@@ -428,7 +433,7 @@ export function EventProfileCompletionForm({
                     {errors.departmentId}
                   </span>
                 )}
-                {isOtherCourse && (
+                {needsCustomDepartment && (
                   <span className="grid gap-1.5">
                     <span>Enter your department or branch</span>
                     <input
