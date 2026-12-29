@@ -242,7 +242,6 @@ CREATE TABLE IF NOT EXISTS public.events (
   updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'),
   CONSTRAINT uq_events_title UNIQUE (title),
   CONSTRAINT ck_events_time_range CHECK (end_at > start_at),
-  CONSTRAINT ck_events_registration_deadline CHECK (registration_deadline <= start_at),
   CONSTRAINT ck_events_capacity CHECK (capacity IS NULL OR capacity > 0),
   CONSTRAINT ck_events_status CHECK (status IN ('DRAFT','UPCOMING','PUBLISHED','CANCELLED','COMPLETED')),
   CONSTRAINT fk_events_created_by FOREIGN KEY (created_by) REFERENCES public.users(id)
