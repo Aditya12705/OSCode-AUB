@@ -33,7 +33,6 @@ export const demoDepartments: AcademicOption[] = [
   { id: 12, name: "Computer Science", parentId: 2 },
   { id: 13, name: "Biotechnology", parentId: 1 },
   { id: 14, name: "Embedded System & VLSI", parentId: 1 },
-  { id: 15, name: "Electrical & Electronics Engineering", parentId: 1 },
   { id: 16, name: "Other", parentId: 1 },
 ];
 export const demoSpecializations: AcademicOption[] = [
@@ -45,7 +44,6 @@ export const demoSpecializations: AcademicOption[] = [
   { id: 26, name: "Full Stack Development", parentId: 11 },
   { id: 27, name: "Internet of Things", parentId: 11 },
   { id: 28, name: "Robotics", parentId: 11 },
-  { id: 29, name: "Electric Vehicle Technology", parentId: 15 },
 ];
 export const demoYears: AcademicOption[] = [
   { id: 31, name: "1st Year", parentId: null },

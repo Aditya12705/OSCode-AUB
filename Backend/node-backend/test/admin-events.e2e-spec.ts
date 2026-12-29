@@ -300,8 +300,8 @@ describe('Admin events (e2e)', () => {
       .expect(400)
       .expect((r) => expect(r.body.code).toBe('INVALID_EVENT_QUERY'));
 
-    // null capacity triggers the Java NPE quirk (500)
-    await request(app.getHttpServer())
+    // clearing capacity (unlimited) is allowed
+    const unlimited = await request(app.getHttpServer())
       .put(`/api/admin/events/${created.eventId}`)
       .set('Authorization', `Bearer admin|${adminId}`)
       .field(
@@ -310,8 +310,8 @@ describe('Admin events (e2e)', () => {
           eventDto({ title: `Updated Event ${suffix}`, status: 'UPCOMING', capacity: null }),
         ),
       )
-      .expect(500)
-      .expect((r) => expect(r.body.code).toBe('INTERNAL_ERROR'));
+      .expect(200);
+    expect(unlimited.body.capacity).toBeNull();
   });
 
   it('returns hosts without profiles with null profile fields in admin and public event responses', async () => {
@@ -427,11 +427,43 @@ describe('Admin events (e2e)', () => {
       .set('Authorization', `Bearer admin|${adminId}`)
       .expect(200)
       .expect((r) => expect(r.body.status).toBe('COMPLETED'));
+    // completed events can be deleted too
     await request(app.getHttpServer())
       .delete(`/api/admin/events/${past.event_id}`)
       .set('Authorization', `Bearer admin|${adminId}`)
-      .expect(409)
-      .expect((r) => expect(r.body.code).toBe('INVALID_EVENT_STATE'));
+      .expect(204);
+    const gone = await prisma.events.findUnique({
+      where: { event_id: past.event_id },
+    });
+    expect(gone).toBeNull();
+  });
+
+  it('allows a registration deadline after the event starts', async () => {
+    const dto = eventDto({
+      title: `Late Registration ${suffix}`,
+      registrationDeadline: '2030-01-01T18:00:00',
+    });
+    const created = await request(app.getHttpServer())
+      .post('/api/admin/events')
+      .set('Authorization', `Bearer admin|${adminId}`)
+      .field('event', JSON.stringify(dto))
+      .expect(201);
+    expect(created.body.registrationDeadline).toBe('2030-01-01T18:00:00');
+
+    const updated = await request(app.getHttpServer())
+      .put(`/api/admin/events/${created.body.eventId}`)
+      .set('Authorization', `Bearer admin|${adminId}`)
+      .field(
+        'event',
+        JSON.stringify(
+          eventDto({
+            title: `Late Registration ${suffix}`,
+            registrationDeadline: '2030-01-01T20:00:00',
+          }),
+        ),
+      )
+      .expect(200);
+    expect(updated.body.registrationDeadline).toBe('2030-01-01T20:00:00');
   });
 
   it('deletes events and schedules banner/speaker cleanup', async () => {

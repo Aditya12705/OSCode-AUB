@@ -34,6 +34,7 @@ describe('Event registrations (e2e)', () => {
   const eventIds: bigint[] = [];
   let openEventId: bigint;
   let pastEventId: bigint;
+  let overrideEventId: bigint;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -78,6 +79,23 @@ describe('Event registrations (e2e)', () => {
     openEventId = await makeEvent('Open', 'PUBLISHED', 86_400_000, 1);
     await makeEvent('Draft', 'DRAFT', 86_400_000, 10);
     pastEventId = await makeEvent('Past', 'PUBLISHED', -3_600_000, 10);
+    // Open past its deadline because the admin kept registration open.
+    const overrideStart = new Date(now + 1_800_000);
+    const overrideEvent = await prisma.events.create({
+      data: {
+        title: `Reg Override ${suffix}`,
+        venue: 'Room',
+        start_at: overrideStart,
+        end_at: new Date(overrideStart.getTime() + 3600_000),
+        registration_deadline: new Date(now - 3_600_000),
+        registration_override: true,
+        status: 'PUBLISHED',
+        created_by: hostId,
+        capacity: 10,
+      },
+    });
+    overrideEventId = overrideEvent.event_id;
+    eventIds.push(overrideEventId);
   });
 
   afterAll(async () => {
@@ -133,6 +151,14 @@ describe('Event registrations (e2e)', () => {
       .get(`/api/events/${openEventId}/registrations/me`)
       .set('Authorization', `Bearer user|${user1}`)
       .expect(404);
+  });
+
+  it('keeps registration open past the deadline when the admin override is on', async () => {
+    const created = await request(app.getHttpServer())
+      .post(`/api/events/${overrideEventId}/registrations`)
+      .set('Authorization', `Bearer user|${user2}`)
+      .expect(201);
+    expect(created.body.status).toBe('CONFIRMED');
   });
 
   it('rejects non-published, past-deadline, missing event and missing user', async () => {

@@ -25,7 +25,6 @@ export const DEMO_ACADEMIC_OPTIONS = {
     { id: 2, name: "Electronics & Communication", parentId: 1 },
     { id: 3, name: "Biotechnology", parentId: 1 },
     { id: 4, name: "Embedded System & VLSI", parentId: 1 },
-    { id: 5, name: "Electrical & Electronics Engineering", parentId: 1 },
     { id: 6, name: "Other", parentId: 1 },
   ] as AcademicOption[],
   years: [

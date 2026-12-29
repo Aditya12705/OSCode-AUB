@@ -75,6 +75,7 @@ export class AdminEventsService {
           start_at: start,
           end_at: end,
           registration_deadline: deadline,
+          registration_override: dto.registrationOverride === true,
           capacity: dto.capacity ?? null,
           status: dto.status,
           created_by: adminId,
@@ -146,6 +147,7 @@ export class AdminEventsService {
             start_at: start,
             end_at: end,
             registration_deadline: deadline,
+            registration_override: dto.registrationOverride === true,
             capacity: dto.capacity,
             status: dto.status,
             updated_at: now,
@@ -229,9 +231,8 @@ export class AdminEventsService {
 
   async deleteEvent(eventId: number): Promise<void> {
     const existing = await this.findEvent(eventId);
-    if (existing.status === 'COMPLETED') {
-      throw invalidEventState('Event is already completed');
-    }
+    // Completed events can be deleted too. Registrations, attendance, speakers
+    // and hosts are removed with the event through cascading foreign keys.
     const [galleryCount, projectCount] = await Promise.all([
       this.prisma.gallery.count({ where: { event_id: BigInt(eventId) } }),
       this.prisma.projects.count({ where: { event_id: BigInt(eventId) } }),
