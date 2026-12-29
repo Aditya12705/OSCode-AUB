@@ -2,6 +2,7 @@
 
 import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
+import { QuizInvite } from "@/features/quiz/live";
 import {
   ArrowLeft,
   CalendarPlus,
@@ -366,6 +367,7 @@ export function PublicEventDetail({ eventId }: { eventId: number }) {
                     >
                       {event.title}
                     </h1>
+                  <QuizInvite />
                   </ViewTransition>
 
                   <div className="mt-5 grid gap-4 border-y border-[var(--color-border)] py-4 text-sm sm:grid-cols-3">

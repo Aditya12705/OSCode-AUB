@@ -4,10 +4,12 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 export type Option={label:string;image?:string};
 export type Question={prompt:string;options:Option[];correct:number};
-export type Info={id:string;title:string;phase:"draft"|"lobby"|"open"|"locked"|"ended";position:number;revision:number;total:number};
+export type Info={id:string;title:string;phase:"draft"|"lobby"|"open"|"locked"|"ended";position:number;revision:number;total:number;deadline?:string|null};
 export function useLive(home=false){
   const [quiz,setQuiz]=useState<Info|null|undefined>(undefined);
   const [offline,setOffline]=useState(false);
+  const [result,setResult]=useState<Info|null>(null);
+  const [offset,setOffset]=useState(0);
   useEffect(()=>{
     let stop=false,timer:ReturnType<typeof setTimeout>;
     async function poll(){
@@ -15,9 +17,11 @@ export function useLive(home=false){
       if(!document.hidden)try{
         const res=await fetch("/api/quiz/live");
         if(!res.ok) throw Error();
-        const {quiz:next}=await res.json();
+        const {quiz:next,result:finished,serverTime}=await res.json();
         if(stop)return;
         setQuiz(q=>q?.id===next?.id && q?.revision===next?.revision && q!==undefined?q:next);
+        setResult(previous=>previous?.id===finished?.id && previous?.revision===finished?.revision?previous:finished??null);
+        if(serverTime) setOffset(Date.parse(serverTime)+1000*(Number(res.headers.get("age"))||0)-Date.now());
         setOffline(false);
         if(home && next) delay=4000;
       }catch{if(!stop)setOffline(true);delay=5000;}
@@ -25,7 +29,16 @@ export function useLive(home=false){
     }
     void poll();return ()=>{stop=true;clearTimeout(timer)};
   },[home]);
-  return {quiz,offline};
+  return {quiz,result,offline,offset};
+}
+export function useRemaining(deadline?:string|null,offset=0){
+  const [now,setNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!deadline)return;
+    const timer=setInterval(()=>setNow(Date.now()),200);
+    return ()=>clearInterval(timer);
+  },[deadline]);
+  return deadline?Math.max(0,Math.min(60,Math.ceil((Date.parse(deadline)-now-offset)/1000))):0;
 }
 export function QuizInvite(){
   const {quiz,offline}=useLive(true);

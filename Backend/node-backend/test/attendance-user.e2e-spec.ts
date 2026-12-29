@@ -74,6 +74,17 @@ describe('Attendance user endpoints (e2e)', () => {
         academic_year_id: yearId,
       },
     });
+    await prisma.profiles.create({
+      data: {
+        id: unregistered,
+        full_name: 'Unregistered Student',
+        enrollment_number: `AT-U-${suffix}`,
+        phone_number: '+919876543210',
+        course_id: courseId,
+        department_id: deptId,
+        academic_year_id: yearId,
+      },
+    });
 
     const nowWall = nowLocal();
     const start = new Date(nowWall.getTime() - 3600_000);
@@ -219,8 +230,8 @@ describe('Attendance user endpoints (e2e)', () => {
       .post('/api/attendance/scan')
       .set('Authorization', `Bearer user|${unregistered}`)
       .send({ token: tokenValue })
-      .expect(403)
-      .expect((r) => expect(r.body.code).toBe('CONFIRMED_REGISTRATION_REQUIRED'));
+      .expect(200)
+      .expect((r) => expect(r.body.status).toBe('PRESENT'));
   });
 
   it('rejects future/completed events and enforces USER auth', async () => {

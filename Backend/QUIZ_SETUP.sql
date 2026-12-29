@@ -26,6 +26,7 @@ ALTER TABLE public.quiz_answers ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.quizzes,public.quiz_answers FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT,UPDATE ON public.quizzes TO oscode_api;
 GRANT SELECT,INSERT ON public.quiz_answers TO oscode_api;
+GRANT UPDATE (choice, correct, elapsed_ms, received_at) ON public.quiz_answers TO oscode_api;
 DROP POLICY IF EXISTS quiz_backend ON public.quizzes;
 CREATE POLICY quiz_backend ON public.quizzes TO oscode_api USING(true) WITH CHECK(true);
 DROP POLICY IF EXISTS answer_backend ON public.quiz_answers;

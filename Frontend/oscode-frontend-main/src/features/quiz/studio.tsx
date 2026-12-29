@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useState} from "react";
 import {adminApiRequest} from "@/features/admin/admin-api";
-import type {Question,Info,Option} from "./live";
+import {useLive,useRemaining,type Question,type Info,type Option} from "./live";
 import {Plus,Trophy,Download,Radio} from "lucide-react";
 
 type Draft=Info & {questions:Question[]};
@@ -83,6 +83,14 @@ export default function QuizStudio(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [dirty,setDirty]=useState(false);
+ const {quiz:live,result,offset}=useLive();
+ const remaining=useRemaining(quiz?.deadline,offset);
+ useEffect(()=>{
+   const latest=live??result;
+   if(!latest)return;
+   setQuiz(previous=>previous?.id===latest.id&&previous.revision<latest.revision?{...previous,...latest}:previous);
+   setList(previous=>previous.map(item=>item.id===latest.id&&item.revision<latest.revision?{...item,...latest}:item));
+ },[live,result]);
  const reload=useCallback(async()=>setList(await adminApiRequest<Info[]>(base)),[]);
  useEffect(()=>{void reload().catch(e=>setError(message(e)))},[reload]);
  async function run(action:()=>Promise<void>){
@@ -106,8 +114,8 @@ export default function QuizStudio(){
  function control(action:string){
   if(!quiz || (action==="end"&&!confirm("End the quiz and save final scores? This removes it from the homepage.")))return;
   void run(async()=>{
-   const state=await post<Pick<Info,"phase"|"position"|"revision">>("/"+quiz.id+"/control",{action,revision:quiz.revision});
-   setQuiz({...quiz,...state});await reload();
+   const state=await post<Pick<Info,"phase"|"position"|"revision"|"deadline">>("/"+quiz.id+"/control",{action,revision:quiz.revision});
+   setQuiz(p=>p?.id===quiz.id&&p.revision<=state.revision?{...p,...state}:p);await reload();
   })
  }
  const phase=quiz?.phase;
@@ -146,12 +154,11 @@ export default function QuizStudio(){
   </form>}
   {quiz&&phase!=="draft"&&<>
     <section className={panel}><p className="text-sm uppercase tracking-widest text-[var(--color-accent)]">{phase}</p><h2 className="mt-2 text-2xl font-bold">{quiz.title}</h2>
-    {phase==="lobby"&&<p className="mt-3">Students can now join from the homepage or /quiz. Ask everyone to sign in before starting.</p>}
+    {phase==="lobby"&&<p className="mt-3">Students can now join from the homepage, events page or /quiz. Each question lasts 60 seconds; the quiz advances and finishes automatically.</p>}
     {(phase==="open"||phase==="locked")&&<p className="my-4 text-xl">{quiz.position+1} / {quiz.questions.length} · {quiz.questions[quiz.position].prompt}</p>}
     <fieldset disabled={busy} className="mt-4 flex flex-wrap gap-3">
       {phase==="lobby"&&<button className={primary} onClick={()=>control("start")}>Start first question</button>}
-      {phase==="open"&&<button className={primary} onClick={()=>control("lock")}>Lock answers</button>}
-      {phase==="locked"&&quiz.position+1<quiz.questions.length&&<button className={primary} onClick={()=>control("next")}>Next question</button>}
+      {(phase==="open"||phase==="locked")&&<p className="font-bold tabular-nums">{remaining}s · Automatically advancing</p>}
       {phase!=="ended"&&<button className={btn} onClick={()=>control("end")}>End quiz</button>}
     </fieldset></section>
     {phase!=="lobby"&&<Results key={quiz.id} quiz={quiz}/>}

@@ -91,7 +91,7 @@ describe('Admin attendance sessions (e2e)', () => {
     expect(row?.active).toBe(true);
     const issuedAt = row?.token_issued_at?.getTime() ?? 0;
     const expiresAt = row?.token_expires_at?.getTime() ?? 0;
-    expect(expiresAt - issuedAt).toBe(12_000);
+    expect(expiresAt - issuedAt).toBe(30_000);
 
     const reopened = await request(app.getHttpServer())
       .post(`/api/admin/events/${eventId}/attendance/session`)

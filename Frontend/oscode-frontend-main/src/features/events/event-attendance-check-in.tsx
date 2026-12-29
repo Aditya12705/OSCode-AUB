@@ -325,7 +325,7 @@ export function EventAttendanceCheckIn({ event }: { event: OsCodeEvent }) {
           ) : (
             <>
               <p className="mt-2 text-sm leading-relaxed text-muted-dark">
-                {event.walkIn ? "Scan the projected QR with your phone camera or use the scanner below. No second registration is needed." : "Scan the current QR code shown by an event admin. A confirmed registration is required."}
+                Scan the current QR shown by an event admin with your phone camera or use the scanner below. No event registration is required for attendance.
               </p>
               <button
                 type="button"

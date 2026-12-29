@@ -61,6 +61,7 @@ describe('Admin attendance list/summary/manual/delete (e2e)', () => {
     for (const [id, name, enr] of [
       [student1, 'Attend One', `AA1-${suffix}`],
       [student2, 'Attend Two', `AA2-${suffix}`],
+      [unregistered, 'Walk-in Student', `AA3-${suffix}`],
     ] as const) {
       await prisma.profiles.create({
         data: {
@@ -197,8 +198,8 @@ describe('Admin attendance list/summary/manual/delete (e2e)', () => {
     await request(app.getHttpServer())
       .post(`/api/admin/events/${startedEvent}/attendance/${unregistered}`)
       .set('Authorization', `Bearer admin|${adminId}`)
-      .expect(403)
-      .expect((r) => expect(r.body.code).toBe('CONFIRMED_REGISTRATION_REQUIRED'));
+      .expect(200)
+      .expect((r) => expect(r.body.status).toBe('PRESENT'));
     await request(app.getHttpServer())
       .post(`/api/admin/events/${startedEvent}/attendance/not-a-uuid`)
       .set('Authorization', `Bearer admin|${adminId}`)

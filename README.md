@@ -6,8 +6,8 @@ The student technology chapter of Amity University Bengaluru. Students can explo
 
 ## Running an event
 
-- **Attendance** — Open [Admin → Attendance](https://oscode-aub.vercel.app/admin/attendance), select the event and display its QR code. Ask students to sign in and complete their profiles before scanning. Confirm the first check-in appears under the selected event.
-- **Quizzes** — Create a draft in [Admin → Quizzes](https://oscode-aub.vercel.app/admin/quizzes). Add text or image choices and select the correct answer. Choose **Host quiz** to show the homepage invitation. Start each question, lock answers and advance. Download the leaderboard CSV for prize distribution.
+- **Attendance** — Open [Admin → Attendance](https://oscode-aub.vercel.app/admin/attendance), select the event and display its QR code. Ask students to sign in and complete their profiles before scanning; prior event registration is not required. Confirm the first check-in appears under the selected event.
+- **Quizzes** — Create a draft in [Admin → Quizzes](https://oscode-aub.vercel.app/admin/quizzes). Add text or image choices and select the correct answer. Choose **Host quiz** to show the homepage invitation. Start the quiz once; questions run for 60 seconds each, advance automatically, and save the latest answer before the deadline. The final leaderboard appears automatically. Download the leaderboard CSV for prize distribution.
 - **Access** — An existing admin can assign roles in [Members](https://oscode-aub.vercel.app/admin/profiles). GitHub collaborator access and website admin roles are managed separately. Keep attendance and leaderboard exports private.
 
 ## Development setup

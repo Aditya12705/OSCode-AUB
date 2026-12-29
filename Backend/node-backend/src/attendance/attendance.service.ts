@@ -44,7 +44,7 @@ export class AttendanceService {
       WITH live AS (
         SELECT s.session_id, e.event_id
         FROM public.attendance_sessions s JOIN public.events e USING(event_id)
-        WHERE s.current_token_id = ${id}::uuid AND s.active AND e.walk_in AND e.status='PUBLISHED'
+        WHERE s.current_token_id = ${id}::uuid AND s.active AND e.status='PUBLISHED'
           AND (now() AT TIME ZONE 'Asia/Kolkata') >= e.start_at
           AND (now() AT TIME ZONE 'Asia/Kolkata') < least(e.end_at,s.token_expires_at)
           AND s.token_expires_at IS NOT NULL FOR SHARE OF s
@@ -66,7 +66,7 @@ export class AttendanceService {
         JOIN public.events e USING(event_id)
         JOIN public.profiles f ON f.id=${studentId}::uuid
         WHERE p.digest=${digest} AND p.expires_at>now() AND s.active
-          AND e.walk_in AND e.status='PUBLISHED' AND e.start_at <= (now() AT TIME ZONE 'Asia/Kolkata')
+          AND e.status='PUBLISHED' AND e.start_at <= (now() AT TIME ZONE 'Asia/Kolkata')
           AND (now() AT TIME ZONE 'Asia/Kolkata') < e.end_at
           AND btrim(f.full_name)<>'' AND btrim(f.enrollment_number)<>'' AND btrim(f.phone_number)<>''
           AND f.course_id IS NOT NULL AND f.department_id IS NOT NULL AND f.academic_year_id IS NOT NULL
@@ -100,7 +100,7 @@ export class AttendanceService {
         throw eventNotFound(claims.eventId);
       }
       const now = nowLocal();
-      if (event.status === 'COMPLETED' || (event.walk_in && event.end_at <= now)) {
+      if (event.status === 'COMPLETED' || event.end_at <= now) {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
       if (event.status !== 'PUBLISHED') {
@@ -130,20 +130,6 @@ export class AttendanceService {
         !(now.getTime() < session.token_expires_at.getTime())
       ) {
         throw inactive();
-      }
-      const registration = await tx.event_registrations.findFirst({
-        where: {
-          event_id: BigInt(claims.eventId),
-          user_id: studentId,
-          status: 'CONFIRMED',
-        },
-      });
-      if (!event.walk_in && !registration) {
-        throw attendanceError(
-          403,
-          'CONFIRMED_REGISTRATION_REQUIRED',
-          'A confirmed registration is required to mark attendance',
-        );
       }
       const profile = await tx.profiles.findUnique({ where: { id: studentId } });
       if (!profile) {

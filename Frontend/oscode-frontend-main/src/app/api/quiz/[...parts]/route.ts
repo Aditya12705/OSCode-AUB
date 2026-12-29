@@ -10,7 +10,7 @@ async function forward(req: NextRequest, ctx: {params:Promise<{parts:string[]}>}
       "Content-Type":"application/json","Cache-Control":result.ok?"public, max-age=0, s-maxage="+(path==="live"?1:3):"no-store"
     }});
   }
-  if(!/^mine\/[a-f0-9-]{36}$/.test(path) && path!=="answer") return new Response(null,{status:404});
+  if(!/^(mine|results)\/[a-f0-9-]{36}$/.test(path) && path!=="answer") return new Response(null,{status:404});
   return proxyBackendRequest(req,"/api/quiz/"+path);
 }
 export {forward as GET,forward as POST};

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
+import { QuizInvite } from "@/features/quiz/live";
 import { ArrowDown, ArrowUpRight, LoaderCircle, RotateCcw } from "lucide-react";
 import { Footer } from "@/components/footer";
 import { Flashlight } from "@/components/motion/flashlight";
@@ -317,6 +318,7 @@ export function PublicEventsPage() {
               >
                 Events
               </h1>
+              <QuizInvite />
             </div>
             <p className="max-w-[24rem] text-sm leading-relaxed text-[var(--color-muted)]">
               Workshops, build nights and chapter sessions at Amity University

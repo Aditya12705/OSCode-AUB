@@ -44,7 +44,7 @@ export class AdminAttendanceService {
       const event = await tx.events.findUnique({ where: { event_id: BigInt(eventId) } });
       if (!event) throw eventNotFound(eventId);
       const now = nowLocal();
-      if (event.status === 'COMPLETED') {
+      if (event.status === 'COMPLETED' || event.end_at <= now) {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
       if (event.status !== 'PUBLISHED') {
@@ -52,16 +52,6 @@ export class AdminAttendanceService {
       }
       if (event.start_at.getTime() > now.getTime()) {
         throw attendanceError(409, 'EVENT_NOT_STARTED', 'Event has not started');
-      }
-      const registration = await tx.event_registrations.findFirst({
-        where: { event_id: BigInt(eventId), user_id: claims.userId, status: 'CONFIRMED' },
-      });
-      if (!event.walk_in && !registration) {
-        throw attendanceError(
-          403,
-          'CONFIRMED_REGISTRATION_REQUIRED',
-          'A confirmed registration is required to mark attendance',
-        );
       }
       const profile = await tx.profiles.findUnique({
         where: { id: claims.userId },
@@ -161,18 +151,21 @@ export class AdminAttendanceService {
 
   async summary(eventId: number): Promise<AttendanceSummaryResponse> {
     await this.ensureEventExists(eventId);
-    const [registered, present] = await Promise.all([
+    const [registered, present, registeredPresent] = await Promise.all([
       this.prisma.event_registrations.count({
         where: { event_id: BigInt(eventId), status: 'CONFIRMED' },
       }),
       this.prisma.attendances.count({
         where: { event_id: BigInt(eventId), status: 'PRESENT' },
       }),
+      this.prisma.$queryRaw<{count:number}[]>`SELECT count(*)::int AS count FROM public.event_registrations r
+      WHERE r.event_id=${BigInt(eventId)} AND r.status='CONFIRMED' AND EXISTS
+      (SELECT 1 FROM public.attendances a WHERE a.event_id=r.event_id AND a.user_id=r.user_id AND a.status='PRESENT')`,
     ]);
     return {
       totalConfirmedRegistrations: registered,
       totalPresent: present,
-      totalNotPresent: Math.max(0, registered - present),
+      totalNotPresent: Math.max(0, registered - (registeredPresent[0]?.count ?? 0)),
     };
   }
 
@@ -196,7 +189,7 @@ export class AdminAttendanceService {
         throw eventNotFound(eventId);
       }
       const now = nowLocal();
-      if (event.status === 'COMPLETED') {
+      if (event.status === 'COMPLETED' || event.end_at <= now) {
         throw attendanceError(409, 'EVENT_COMPLETED', 'Event is completed');
       }
       if (event.status !== 'PUBLISHED') {
@@ -204,16 +197,6 @@ export class AdminAttendanceService {
       }
       if (event.start_at.getTime() > now.getTime()) {
         throw attendanceError(409, 'EVENT_NOT_STARTED', 'Event has not started');
-      }
-      const registration = await tx.event_registrations.findFirst({
-        where: { event_id: BigInt(eventId), user_id: userId, status: 'CONFIRMED' },
-      });
-      if (!event.walk_in && !registration) {
-        throw attendanceError(
-          403,
-          'CONFIRMED_REGISTRATION_REQUIRED',
-          'A confirmed registration is required to mark attendance',
-        );
       }
       const profile = await tx.profiles.findUnique({ where: { id: userId } });
       if (!profile) {
