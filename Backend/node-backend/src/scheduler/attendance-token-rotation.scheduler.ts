@@ -69,6 +69,9 @@ export class AttendanceTokenRotationScheduler
           );
         }
       }
+    } catch (error) {
+      // A dropped pooled connection must not take the process down.
+      this.logger.error('Could not load due attendance sessions', error as Error);
     } finally {
       this.running = false;
     }

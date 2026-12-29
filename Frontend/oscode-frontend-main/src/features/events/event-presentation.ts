@@ -122,19 +122,27 @@ export function getEventDisplayStatus(
   const end = Date.parse(event.endAt);
   if (event.status === "CANCELLED") return "Cancelled";
   if (event.status === "COMPLETED") return "Past";
+  const full =
+    typeof event.capacity === "number" &&
+    typeof event.total_registered === "number" &&
+    event.total_registered >= event.capacity;
+  // The registration deadline is set by the admin and outranks the event times:
+  // registration stays open while it is in the future, even after the event has
+  // started or ended.
+  const deadline = Date.parse(event.registrationDeadline);
+  if (
+    event.status === "PUBLISHED" &&
+    !event.walkIn &&
+    Number.isFinite(deadline) &&
+    deadline >= nowMs
+  ) {
+    return full ? "Full" : "Registration open";
+  }
   if (Number.isFinite(end) && end < nowMs) return "Past";
   if (event.status !== "PUBLISHED") return "Closed";
   if (event.walkIn) return "QR check-in";
-  if (
-    typeof event.capacity === "number" &&
-    typeof event.total_registered === "number" &&
-    event.total_registered >= event.capacity
-  ) {
-    return "Full";
-  }
-  const deadline = Date.parse(event.registrationDeadline);
-  if (!Number.isFinite(deadline) || deadline < nowMs) return "Closed";
-  return "Registration open";
+  if (full) return "Full";
+  return "Closed";
 }
 
 export function eventDisplayStatusDot(status: EventDisplayStatus) {

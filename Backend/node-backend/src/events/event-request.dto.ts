@@ -80,16 +80,11 @@ export function validateEventDates(dto: EventRequestDto): void {
   }
   const start = Date.parse(`${dto.startAt}Z`);
   const end = Date.parse(`${dto.endAt}Z`);
-  const deadline = Date.parse(`${dto.registrationDeadline}Z`);
   if (!(end > start)) {
     throw new AppException(400, 'VALIDATION_FAILED', 'Request validation failed', {
       endAfterStart: 'endAt must be after startAt',
     });
   }
-  if (deadline > start) {
-    throw new AppException(400, 'VALIDATION_FAILED', 'Request validation failed', {
-      registrationDeadlineValid:
-        'registrationDeadline must be on or before startAt',
-    });
-  }
+  // The registration deadline stays admin-controlled and may fall after startAt
+  // (or endAt) so registration can remain open while the event is running.
 }

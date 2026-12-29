@@ -137,17 +137,8 @@ export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEve
         status: fields.status,
       };
 
-      if (event?.hostedBy.length && input.hostedBy.length === 0 && !clearHosts) {
-        setErrors({ hostedBy: "Enter the current host user UUIDs before saving. The event response only includes host names and images." });
-        return;
-      }
-
       if (input.endAt <= input.startAt) {
         setErrors({ endAt: "End time must be after the start time." });
-        return;
-      }
-      if (input.registrationDeadline > input.startAt) {
-        setErrors({ registrationDeadline: "Registration must close by the event start time." });
         return;
       }
       if (input.capacity !== null && (!Number.isInteger(input.capacity) || input.capacity <= 0)) {
@@ -157,7 +148,11 @@ export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEve
 
       let saved: OsCodeEvent;
       if (event) {
-        saved = await replaceAdminEvent(event.eventId, input, banner ?? undefined, extraImages.map((item) => item.file));
+        // Leave hosts untouched unless the admin entered new UUIDs or asked to
+        // clear them; the event response never includes the host UUIDs.
+        const update: EventInput = { ...input };
+        if (update.hostedBy.length === 0 && !clearHosts) delete (update as Partial<EventInput>).hostedBy;
+        saved = await replaceAdminEvent(event.eventId, update, banner ?? undefined, extraImages.map((item) => item.file));
       } else {
         if (fields.status !== "DRAFT" && fields.status !== "UPCOMING") {
           setErrors({ status: "New events can only be created as draft or upcoming." });
@@ -191,10 +186,10 @@ export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEve
         <Field label="Venue" error={errors.venue}><input className={inputClass} value={fields.venue} onChange={(eventChange) => setField("venue", eventChange.target.value)} required maxLength={180} aria-invalid={Boolean(errors.venue)}/></Field>
         <Field label="Starts" error={errors.startAt}><input className={inputClass} type="datetime-local" value={fields.startAt} onChange={(eventChange) => setField("startAt", eventChange.target.value)} required aria-invalid={Boolean(errors.startAt)}/></Field>
         <Field label="Ends" error={errors.endAt}><input className={inputClass} type="datetime-local" value={fields.endAt} onChange={(eventChange) => setField("endAt", eventChange.target.value)} required aria-invalid={Boolean(errors.endAt)}/></Field>
-        <Field label="Registration deadline" error={errors.registrationDeadline}><input className={inputClass} type="datetime-local" value={fields.registrationDeadline} onChange={(eventChange) => setField("registrationDeadline", eventChange.target.value)} required aria-invalid={Boolean(errors.registrationDeadline)}/></Field>
+        <Field label="Registration deadline" hint="Registration stays open until this time, even after the event starts." error={errors.registrationDeadline}><input className={inputClass} type="datetime-local" value={fields.registrationDeadline} onChange={(eventChange) => setField("registrationDeadline", eventChange.target.value)} required aria-invalid={Boolean(errors.registrationDeadline)}/></Field>
         <Field label="Capacity" hint="Leave empty for unlimited capacity." error={errors.capacity}><input className={inputClass} type="number" min="1" step="1" inputMode="numeric" value={fields.capacity} onChange={(eventChange) => setField("capacity", eventChange.target.value)} aria-invalid={Boolean(errors.capacity)}/></Field>
         <Field label="Status" hint={event?.status === "PUBLISHED" ? "Published status is kept while you edit the event details." : undefined} error={errors.status}>{event?.status === "PUBLISHED" ? <input className={inputClass} value="Published" readOnly aria-invalid={Boolean(errors.status)}/> : <select className={inputClass} value={fields.status} onChange={(eventChange) => setField("status", eventChange.target.value as EventFields["status"])}><option value="UPCOMING">Upcoming</option><option value="DRAFT">Draft</option></select>}</Field>
-        <div className="grid gap-2"><Field label="Host user UUIDs" hint={event?.hostedBy.length ? "Enter the current UUIDs to retain these hosts. Find UUIDs in profile management; the event response does not include them." : "Separate existing user UUIDs with a new line or comma."} error={errors.hostedBy}><textarea disabled={clearHosts} className={`${inputClass} min-h-24 py-2.5 disabled:bg-ink/5 disabled:text-ink/45`} value={fields.hostedBy} onChange={(eventChange) => setField("hostedBy", eventChange.target.value)} aria-invalid={Boolean(errors.hostedBy)}/></Field>{event?.hostedBy.length ? <label className="flex items-center gap-2 text-xs font-medium text-ink/60"><input type="checkbox" checked={clearHosts} onChange={(eventChange) => { setClearHosts(eventChange.target.checked); setErrors((current) => ({ ...current, hostedBy: undefined })); }} className="size-4 accent-ink"/> Remove all current hosts</label> : null}</div>
+        <div className="grid gap-2"><Field label="Host user UUIDs" hint={event?.hostedBy.length ? "Leave empty to keep the current hosts, or enter new user UUIDs to replace them." : "Separate existing user UUIDs with a new line or comma."} error={errors.hostedBy}><textarea disabled={clearHosts} className={`${inputClass} min-h-24 py-2.5 disabled:bg-ink/5 disabled:text-ink/45`} value={fields.hostedBy} onChange={(eventChange) => setField("hostedBy", eventChange.target.value)} aria-invalid={Boolean(errors.hostedBy)}/></Field>{event?.hostedBy.length ? <label className="flex items-center gap-2 text-xs font-medium text-ink/60"><input type="checkbox" checked={clearHosts} onChange={(eventChange) => { setClearHosts(eventChange.target.checked); setErrors((current) => ({ ...current, hostedBy: undefined })); }} className="size-4 accent-ink"/> Remove all current hosts</label> : null}</div>
         <Field label="Host description" error={errors.hostDescription}><textarea className={`${inputClass} min-h-24 py-2.5`} value={fields.hostDescription} onChange={(eventChange) => setField("hostDescription", eventChange.target.value)} aria-invalid={Boolean(errors.hostDescription)}/></Field>
         <div className="sm:col-span-2"><Field label="Description" error={errors.description}><textarea className={`${inputClass} min-h-32 py-2.5`} value={fields.description} onChange={(eventChange) => setField("description", eventChange.target.value)} aria-invalid={Boolean(errors.description)}/></Field></div>
         <div className="sm:col-span-2"><Field label="Event banner (optional)" hint="JPEG, PNG or WebP, up to 500 KB." error={errors.banner}><input className={`${inputClass} py-2`} type="file" accept="image/jpeg,image/png,image/webp" onChange={(eventChange) => chooseBanner(eventChange.target.files?.[0])} aria-invalid={Boolean(errors.banner)}/></Field>{event?.bannerUrl && <div className="relative mt-3 aspect-[2.2] max-h-64 overflow-hidden rounded-[var(--radius-card)] bg-ink"><EventImage key={currentBanner ?? event.eventId} src={currentBanner} alt={`${event.title} current banner`} fallback={bannerFallback} className="object-cover"/></div>}</div>
