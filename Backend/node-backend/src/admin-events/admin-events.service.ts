@@ -103,13 +103,10 @@ export class AdminEventsService {
   ): Promise<EventResponse> {
     validateEventDates(dto);
     const existing = await this.findEvent(eventId);
-    if (dto.capacity === null || dto.capacity === undefined) {
-      throw new Error('NullPointerException');
-    }
     const registrations = await this.prisma.event_registrations.count({
       where: { event_id: BigInt(eventId) },
     });
-    if (registrations > dto.capacity) {
+    if (dto.capacity !== null && dto.capacity !== undefined && registrations > dto.capacity) {
       throw invalidEventQuery(
         'Event capacity lower than the existing registration size',
       );
@@ -128,7 +125,10 @@ export class AdminEventsService {
         'Event updates can only set DRAFT or UPCOMING or PUBLISHED status',
       );
     }
-    const hosts = await this.resolveHosts(dto.hostedBy);
+    // Omitting hostedBy keeps the current hosts, so a published event can be
+    // edited without re-sending host UUIDs the API never returns.
+    const replaceHosts = dto.hostedBy !== undefined;
+    const hosts = replaceHosts ? await this.resolveHosts(dto.hostedBy) : [];
     const start = parseLocalDateTime(dto.startAt);
     const end = parseLocalDateTime(dto.endAt);
     const deadline = parseLocalDateTime(dto.registrationDeadline);
@@ -152,13 +152,15 @@ export class AdminEventsService {
             version: withBanner ? undefined : { increment: 1 },
           },
         });
-        await tx.event_hosts.deleteMany({
-          where: { event_id: BigInt(eventId) },
-        });
-        if (hosts.length > 0) {
-          await tx.event_hosts.createMany({
-            data: hosts.map((id) => ({ event_id: BigInt(eventId), user_id: id })),
+        if (replaceHosts) {
+          await tx.event_hosts.deleteMany({
+            where: { event_id: BigInt(eventId) },
           });
+          if (hosts.length > 0) {
+            await tx.event_hosts.createMany({
+              data: hosts.map((id) => ({ event_id: BigInt(eventId), user_id: id })),
+            });
+          }
         }
       });
     } catch (error) {
