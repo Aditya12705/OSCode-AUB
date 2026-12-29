@@ -109,7 +109,7 @@ export function Navigation() {
     }
   }
 
-  if (pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin") || pathname.startsWith("/play")) return null;
 
   const isActive = (href: string) =>
     href === "/"
@@ -118,7 +118,7 @@ export function Navigation() {
 
   return (
     <header
-      className="on-dark fixed inset-x-0 top-0 z-50 border-b border-[#17283d] bg-[#07111d]"
+      className="on-dark fixed inset-x-0 top-0 z-50 border-b border-transparent bg-transparent"
     >
       <div className="relative z-50 mx-auto flex h-[72px] w-full max-w-[90rem] items-center justify-between gap-4 px-4 text-[var(--color-text)] sm:px-8">
         <Link
@@ -148,10 +148,10 @@ export function Navigation() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex min-h-11 items-center px-2.5 text-[0.62rem] font-medium tracking-[0.16em] uppercase transition-colors xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em] ${
+                  className={`nav-link-glow relative inline-flex min-h-11 items-center px-2.5 text-[0.62rem] font-medium tracking-[0.16em] uppercase xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em] ${
                     active
                       ? "text-[var(--color-accent)]"
-                      : "text-[var(--color-text)] hover:text-[var(--color-accent)]"
+                      : "text-white hover:text-[var(--color-accent)]"
                   }`}
                 >
                   {link.label}
@@ -180,10 +180,10 @@ export function Navigation() {
               <>
                 <Link
                   href="/profile"
-                  className={`inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] uppercase transition-colors xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em] ${
+                  className={`nav-link-glow inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] uppercase xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em] ${
                     pathname === "/profile"
                       ? "text-[var(--color-accent)]"
-                      : "text-[var(--color-text)] hover:text-[var(--color-accent)]"
+                      : "text-white hover:text-[var(--color-accent)]"
                   }`}
                 >
                   Profile
@@ -191,7 +191,7 @@ export function Navigation() {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-[var(--color-text)] uppercase transition-colors hover:text-[var(--color-accent)] xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
+                    className="nav-link-glow inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-white uppercase hover:text-[var(--color-accent)] xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
                   >
                     Admin
                   </Link>
@@ -200,7 +200,7 @@ export function Navigation() {
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={signOutBusy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-[var(--color-text)] uppercase transition-colors hover:text-[var(--color-accent)] disabled:opacity-50 xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
+                  className="nav-link-glow inline-flex min-h-11 items-center gap-1.5 px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-white uppercase hover:text-[var(--color-accent)] disabled:opacity-50 xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
                 >
                   <LogOut size={14} aria-hidden />
                   {signOutBusy ? "Wait" : "Sign out"}
@@ -210,7 +210,7 @@ export function Navigation() {
               <>
                 <Link
                   href="/signin"
-                  className="inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-[var(--color-text)] uppercase transition-colors hover:text-[var(--color-accent)] xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
+                  className="nav-link-glow inline-flex min-h-11 items-center px-2.5 text-[0.6rem] font-medium tracking-[0.12em] text-white uppercase hover:text-[var(--color-accent)] xl:px-3 xl:text-[0.68rem] xl:tracking-[0.22em]"
                 >
                   Sign in
                 </Link>
@@ -248,7 +248,7 @@ export function Navigation() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             onClick={() => setMobileOpen((open) => !open)}
-            className="grid size-11 place-items-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] lg:hidden"
+            className="grid size-11 place-items-center rounded-full border border-[var(--color-border)] text-white lg:hidden"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -306,8 +306,8 @@ export function Navigation() {
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex min-h-14 items-center gap-3 font-[family-name:var(--font-serif)] text-3xl font-light ${
-                        active ? "text-[var(--color-accent)]" : "text-[var(--color-text)]"
+                      className={`nav-link-glow flex min-h-14 items-center gap-3 font-[family-name:var(--font-serif)] text-3xl font-light ${
+                        active ? "text-[var(--color-accent)]" : "text-white"
                       }`}
                     >
                       {active && (
@@ -340,7 +340,7 @@ export function Navigation() {
                   <Link
                     href="/profile"
                     onClick={() => setMobileOpen(false)}
-                    className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-[var(--color-text)] uppercase"
+                    className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-white uppercase"
                   >
                     Profile
                   </Link>
@@ -348,7 +348,7 @@ export function Navigation() {
                     <Link
                       href="/admin"
                       onClick={() => setMobileOpen(false)}
-                      className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-[var(--color-text)] uppercase"
+                      className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-white uppercase"
                     >
                       Admin
                     </Link>
@@ -357,7 +357,7 @@ export function Navigation() {
                     type="button"
                     onClick={() => void handleSignOut()}
                     disabled={signOutBusy}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-[var(--color-text)] uppercase disabled:opacity-50"
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-white uppercase disabled:opacity-50"
                   >
                     <LogOut size={15} aria-hidden /> Sign out
                   </button>
@@ -367,7 +367,7 @@ export function Navigation() {
                   <Link
                     href="/signin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-[var(--color-text)] uppercase"
+                    className="flex min-h-12 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[0.7rem] font-semibold tracking-[0.22em] text-white uppercase"
                   >
                     Sign in
                   </Link>

@@ -73,7 +73,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           referrerPolicy="no-referrer"
         />
       </head>
-      <body className="overflow-x-clip bg-void text-paper">
+      <body
+        className="overflow-x-clip bg-void text-paper"
+        suppressHydrationWarning
+      >
         <SmoothScroll />
         <a href="#main" className="skip-link">
           Skip to content

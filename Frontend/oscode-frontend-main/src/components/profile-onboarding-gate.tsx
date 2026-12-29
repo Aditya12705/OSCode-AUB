@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { isProfileComplete } from "@/lib/profile-completeness";
 
-const SKIP_PREFIXES = ["/admin", "/onboarding", "/signin", "/auth", "/events"];
+const SKIP_PREFIXES = ["/admin", "/onboarding", "/signin", "/auth", "/events", "/play"];
 
 /** Sends signed-in users with incomplete profiles through first-sign-in onboarding. */
 export function ProfileOnboardingGate() {
