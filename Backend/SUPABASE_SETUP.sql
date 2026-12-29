@@ -119,7 +119,6 @@ FROM (
     ('B.Tech', 'Electronics & Communication Engineering'),
     ('B.Tech', 'Biotechnology'),
     ('B.Tech', 'Embedded System & VLSI'),
-    ('B.Tech', 'Electrical & Electronics Engineering'),
     ('B.Tech', 'Other'),
     ('B.Sc', 'Computer Science'),
     ('B.Sc', 'Physics'),
@@ -166,7 +165,6 @@ FROM (
     ('B.Tech', 'Computer Science & Engineering', 'Cyber Security'),
     ('B.Tech', 'Computer Science & Engineering', 'Core'),
     ('B.Tech', 'Electronics & Communication Engineering', 'Core'),
-    ('B.Tech', 'Electrical & Electronics Engineering', 'Electric Vehicle Technology'),
     ('BCA', 'Computer Applications', 'General'),
     ('MCA', 'Computer Applications', 'General'),
     ('MCA', 'Computer Applications', 'Artificial Intelligence')
