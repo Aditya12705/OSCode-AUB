@@ -63,6 +63,7 @@ export class RegistrationsService {
         throw eventRegistrationConflict('This event is not open for registration');
       }
       if (
+        !event.registration_override &&
         event.registration_deadline !== null &&
         nowLocal().getTime() > event.registration_deadline.getTime()
       ) {
@@ -127,7 +128,10 @@ export class RegistrationsService {
       if (!event) {
         throw eventNotFound(eventId);
       }
-      if (event.registration_deadline.getTime() < nowLocal().getTime()) {
+      if (
+        !event.registration_override &&
+        event.registration_deadline.getTime() < nowLocal().getTime()
+      ) {
         throw new Error('Registration deadline has expired');
       }
       const registration = await tx.event_registrations.findUnique({

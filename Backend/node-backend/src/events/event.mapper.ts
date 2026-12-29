@@ -38,6 +38,7 @@ export interface EventResponse {
   startAt: string;
   endAt: string;
   registrationDeadline: string;
+  registrationOverride: boolean;
   capacity: number | null;
   total_registered: number;
   bannerUrl: string | null;
@@ -58,6 +59,7 @@ interface EventRow {
   start_at: Date;
   end_at: Date;
   registration_deadline: Date;
+  registration_override?: boolean;
   capacity: number | null;
   banner_url: string | null;
   status: string;
@@ -102,6 +104,7 @@ export function toEventResponse(
     startAt: formatLocalDateTime(event.start_at),
     endAt: formatLocalDateTime(event.end_at),
     registrationDeadline: formatLocalDateTime(event.registration_deadline),
+    registrationOverride: event.registration_override === true,
     capacity: event.capacity,
     total_registered: totalRegistered,
     bannerUrl: event.banner_url,

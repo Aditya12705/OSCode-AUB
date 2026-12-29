@@ -24,6 +24,7 @@ export type OsCodeEvent = {
   startAt: string;
   endAt: string;
   registrationDeadline: string;
+  registrationOverride?: boolean;
   capacity: number | null;
   total_registered?: number | null;
   bannerUrl: string | null;
@@ -55,6 +56,7 @@ export type EventInput = {
   startAt: string;
   endAt: string;
   registrationDeadline: string;
+  registrationOverride?: boolean;
   capacity: number | null;
   status: EventStatus;
 };

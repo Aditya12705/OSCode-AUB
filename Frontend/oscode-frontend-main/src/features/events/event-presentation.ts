@@ -2,7 +2,12 @@ import type { EventStatus, OsCodeEvent } from "@/lib/api/event-types";
 
 type RegistrationEvent = Pick<
   OsCodeEvent,
-  "status" | "registrationDeadline" | "capacity" | "total_registered" | "walkIn"
+  | "status"
+  | "registrationDeadline"
+  | "registrationOverride"
+  | "capacity"
+  | "total_registered"
+  | "walkIn"
 >;
 
 /**
@@ -15,7 +20,8 @@ export function isRegistrationOpen(
 ): boolean {
   if (event.walkIn || event.status !== "PUBLISHED") return false;
   const deadline = Date.parse(event.registrationDeadline);
-  if (!Number.isFinite(deadline) || deadline < nowMs) return false;
+  const override = event.registrationOverride === true;
+  if (!override && (!Number.isFinite(deadline) || deadline < nowMs)) return false;
   if (
     typeof event.capacity === "number" &&
     typeof event.total_registered === "number" &&
@@ -126,15 +132,14 @@ export function getEventDisplayStatus(
     typeof event.capacity === "number" &&
     typeof event.total_registered === "number" &&
     event.total_registered >= event.capacity;
-  // The registration deadline is set by the admin and outranks the event times:
-  // registration stays open while it is in the future, even after the event has
-  // started or ended.
+  // The admin controls registration: the deadline may fall after the event
+  // starts (or ends), and an admin override keeps it open until they close it.
   const deadline = Date.parse(event.registrationDeadline);
+  const override = event.registrationOverride === true;
   if (
     event.status === "PUBLISHED" &&
     !event.walkIn &&
-    Number.isFinite(deadline) &&
-    deadline >= nowMs
+    (override || (Number.isFinite(deadline) && deadline >= nowMs))
   ) {
     return full ? "Full" : "Registration open";
   }

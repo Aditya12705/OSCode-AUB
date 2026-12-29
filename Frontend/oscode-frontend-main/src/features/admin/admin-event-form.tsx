@@ -53,6 +53,7 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 
 export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEvent; onSaved: (saved: OsCodeEvent) => void; onCancel: () => void }) {
   const [fields, setFields] = useState<EventFields>(() => fieldsFromEvent(event));
+  const [keepRegistrationOpen, setKeepRegistrationOpen] = useState(() => event?.registrationOverride === true);
   const [banner, setBanner] = useState<File | null>(null);
   const [extraImages, setExtraImages] = useState<{ file: File; url: string }[]>([]);
   const [clearHosts, setClearHosts] = useState(false);
@@ -133,6 +134,7 @@ export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEve
         startAt: localApiValue(fields.startAt),
         endAt: localApiValue(fields.endAt),
         registrationDeadline: localApiValue(fields.registrationDeadline),
+        registrationOverride: keepRegistrationOpen,
         capacity: fields.capacity.trim() ? Number(fields.capacity) : null,
         status: fields.status,
       };
@@ -187,6 +189,7 @@ export function AdminEventForm({ event, onSaved, onCancel }: { event?: OsCodeEve
         <Field label="Starts" error={errors.startAt}><input className={inputClass} type="datetime-local" value={fields.startAt} onChange={(eventChange) => setField("startAt", eventChange.target.value)} required aria-invalid={Boolean(errors.startAt)}/></Field>
         <Field label="Ends" error={errors.endAt}><input className={inputClass} type="datetime-local" value={fields.endAt} onChange={(eventChange) => setField("endAt", eventChange.target.value)} required aria-invalid={Boolean(errors.endAt)}/></Field>
         <Field label="Registration deadline" hint="Registration stays open until this time, even after the event starts." error={errors.registrationDeadline}><input className={inputClass} type="datetime-local" value={fields.registrationDeadline} onChange={(eventChange) => setField("registrationDeadline", eventChange.target.value)} required aria-invalid={Boolean(errors.registrationDeadline)}/></Field>
+        <label className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-ink/12 p-3 text-xs font-medium text-ink/70 sm:col-span-2"><input type="checkbox" checked={keepRegistrationOpen} onChange={(eventChange) => setKeepRegistrationOpen(eventChange.target.checked)} className="mt-0.5 size-4 accent-ink"/><span><span className="font-semibold text-ink">Keep registration open past the deadline</span><span className="mt-0.5 block text-ink/50">Registrations stay open until you switch this off, or until the capacity is filled.</span></span></label>
         <Field label="Capacity" hint="Leave empty for unlimited capacity." error={errors.capacity}><input className={inputClass} type="number" min="1" step="1" inputMode="numeric" value={fields.capacity} onChange={(eventChange) => setField("capacity", eventChange.target.value)} aria-invalid={Boolean(errors.capacity)}/></Field>
         <Field label="Status" hint={event?.status === "PUBLISHED" ? "Published status is kept while you edit the event details." : undefined} error={errors.status}>{event?.status === "PUBLISHED" ? <input className={inputClass} value="Published" readOnly aria-invalid={Boolean(errors.status)}/> : <select className={inputClass} value={fields.status} onChange={(eventChange) => setField("status", eventChange.target.value as EventFields["status"])}><option value="UPCOMING">Upcoming</option><option value="DRAFT">Draft</option></select>}</Field>
         <div className="grid gap-2"><Field label="Host user UUIDs" hint={event?.hostedBy.length ? "Leave empty to keep the current hosts, or enter new user UUIDs to replace them." : "Separate existing user UUIDs with a new line or comma."} error={errors.hostedBy}><textarea disabled={clearHosts} className={`${inputClass} min-h-24 py-2.5 disabled:bg-ink/5 disabled:text-ink/45`} value={fields.hostedBy} onChange={(eventChange) => setField("hostedBy", eventChange.target.value)} aria-invalid={Boolean(errors.hostedBy)}/></Field>{event?.hostedBy.length ? <label className="flex items-center gap-2 text-xs font-medium text-ink/60"><input type="checkbox" checked={clearHosts} onChange={(eventChange) => { setClearHosts(eventChange.target.checked); setErrors((current) => ({ ...current, hostedBy: undefined })); }} className="size-4 accent-ink"/> Remove all current hosts</label> : null}</div>

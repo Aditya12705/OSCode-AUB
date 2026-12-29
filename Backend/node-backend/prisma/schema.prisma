@@ -190,6 +190,7 @@ model events {
   start_at              DateTime              @db.Timestamp(6)
   end_at                DateTime              @db.Timestamp(6)
   registration_deadline DateTime              @db.Timestamp(6)
+  registration_override Boolean               @default(false)
   capacity              Int?
   banner_key            String?               @db.VarChar(512)
   status                String                @db.VarChar(20)

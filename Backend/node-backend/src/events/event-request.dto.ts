@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -61,6 +62,11 @@ export class EventRequestDto {
   @IsString()
   @MaxLength(2000)
   hostDescription?: string | null;
+
+  /** Keep registration open past the deadline until the admin turns it off. */
+  @IsOptional()
+  @IsBoolean()
+  registrationOverride?: boolean;
 }
 
 export function validateEventDates(dto: EventRequestDto): void {
