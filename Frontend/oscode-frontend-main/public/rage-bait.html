@@ -44,8 +44,8 @@ aside p{color:var(--muted);font-size:13px;margin-top:12px}
 aside p b{color:var(--text);font-variant-numeric:tabular-nums}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px}
 kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px ui-monospace,Menlo,monospace;color:var(--text);background:var(--raised);border:1px solid var(--border);border-bottom-width:3px;border-radius:7px;padding:3px 7px;margin-right:4px}
-#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-#grid span{aspect-ratio:1;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#grid span{aspect-ratio:1;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font:600 10px ui-monospace,Menlo,monospace;color:var(--muted)}
 #grid span.done{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 #grid span.cur{border-color:var(--accent);color:var(--text);box-shadow:0 0 12px var(--soft)}
 .t-only,.d-only{font-size:13px}
@@ -83,7 +83,7 @@ html.touch #kj{flex:0 0 112px;margin-left:auto}
 <div id="app">
   <header>
     <div class="brand">rage<i>-bait</i></div>
-    <div class="stat"><span id="lv">1/30</span><span id="tm">0.0s</span><span id="dt">deaths 0</span></div>
+    <div class="stat"><span id="lv">1/40</span><span id="tm">0.0s</span><span id="dt">deaths 0</span></div>
     <div class="tools"><button id="rs" aria-label="Restart level" title="Restart level (R)">↻</button><button id="ps" aria-label="Pause" title="Pause (Esc)">❚❚</button></div>
   </header>
   <div id="main">
@@ -187,6 +187,37 @@ const LEVELS=[
    tick(g){const p=g.p,k=g.spikes[0];if(k.drop===1&&p.x>244){k.drop=2;k.vy=0}
      if(!g.f.a&&p.x>300){g.f.a=1;move(g.door,26,GY)}
      if(g.f.a&&!g.f.b&&p.ground){g.f.b=1;g.reverse=true;say('Rollback! Everything is backwards.')}}})},
+ {name:'Skip level.',hint:'The button lies. So do the second spikes: walk through them.',make:()=>({solids:floor(),spikes:[K(150,366,30,{on:false}),K(250,366,22,{fake:1}),K(226,268,64,{down:true,on:false})],door:D(328,GY),button:{x:150,w:30,t:'SKIP ▶▶'},
+   tick(g){const p=g.p;if(!g.f.a&&p.ground&&p.x+PW>150&&p.x<180){g.f.a=1;g.spikes[0].on=true;say('Skipped. Straight to the death screen.')}
+     if(!g.f.b&&!p.ground&&p.y<330&&p.x>215&&p.x<290){g.f.b=1;g.spikes[2].on=true;say('Why did you jump?')}}})},
+ {name:'Checkpoint saved.',hint:'Back off when it saves. Then watch the floor.',make:()=>({solids:[S(0,GY,250,100),S(250,GY,40,100,{id:'trap'}),S(290,GY,70,100),S(160,190,40,40,{drop:1,stealth:1})],spikes:[],door:D(328,GY),flag:{x:178},
+   tick(g){const p=g.p;drops(g);if(!g.f.c&&p.x>132){g.f.c=1;say('Checkpoint saved ✓')}
+     if(!g.f.a&&p.x>232){g.f.a=1;const t=g.solids.find(s=>s.id==='trap');t.solid=false;t.fall=1;say('Unsaved.')}}})},
+ {name:'Read the signs.',hint:'The signs are wrong. Both of them.',make:()=>({solids:[S(0,GY,236,100),S(236,GY,40,100,{id:'trap'}),S(276,GY,84,100)],spikes:[K(60,268,70,{down:true,on:false}),K(166,366,22,{on:false})],door:D(328,GY),
+   signs:[{x:92,t:'JUMP HERE ↓'},{x:262,t:'DO NOT JUMP'}],
+   tick(g){const p=g.p;if(!g.f.a&&!p.ground&&p.y<330&&p.x>50&&p.x<122){g.f.a=1;g.spikes[0].on=true;say('You trusted a sign.')}
+     if(!g.f.b&&p.x>112){g.f.b=1;g.spikes[1].on=true}
+     if(!g.f.c&&p.x>214){g.f.c=1;const t=g.solids.find(s=>s.id==='trap');t.solid=false;t.fall=1}}})},
+ {name:'Merged. Finally.',hint:'It was not merged. Walk back and expect trouble.',make:()=>({solids:[S(0,GY,80,100),S(80,GY,40,100,{id:'trap'}),S(120,GY,240,100)],spikes:[K(200,366,20,{on:false})],door:D(322,GY),
+   tick(g){const p=g.p;if(!g.f.a&&p.x>=300){g.f.a=1;g.fake=1.4;move(g.door,26,GY);say('git revert.')}
+     if(g.f.a&&!g.f.b&&p.x<270){g.f.b=1;g.spikes[0].on=true}
+     if(g.f.a&&!g.f.c&&p.x<150){g.f.c=1;const t=g.solids.find(s=>s.id==='trap');t.solid=false;t.fall=1}}})},
+ {name:'Stable release.',hint:'Stable is not. Take the beta route and jump late.',make:()=>({solids:[S(0,GY,90,100),S(290,GY,70,100),S(150,GY,80,12,{solid:false,fake:1,label:'stable ✓'}),S(110,322,40,12,{beta:1,label:'beta'}),S(206,322,44,12,{beta:1,label:'beta'})],spikes:[K(296,366,18,{on:false})],door:D(328,GY),
+   tick(g){const p=g.p,f=g.solids[2];if(!f.fade&&p.vy>0&&hit(body(),f)){f.fade=1;say('"Stable."')}
+     if(!g.f.a&&p.ground&&p.y<320&&p.x>188){g.f.a=1;g.spikes[0].on=true;say('One last-minute requirement.')}}})},
+ {name:'Free coffee.',hint:'Do not drink it. Either cup.',make:()=>({solids:floor(),spikes:[K(60,226,260,{down:true}),K(304,366,16)],door:D(328,GY),cups:[{x:110,on:true},{x:226,on:false}],
+   tick(g){const p=g.p;if(!g.f.a&&p.x>130){g.f.a=1;g.cups[1].on=true;say('Refill!')}
+     for(const c of g.cups)if(c.on&&hit(body(),{x:c.x,y:GY-16,w:14,h:16})){c.on=false;g.speed=270;g.jv=700;say('Caffeinated. Everything is too much now.')}}})},
+ {name:'Buffering…',hint:'Do not wait for it to load. Keep going.',make:()=>({solids:pieces([0,180],[230,130]),spikes:[K(292,366,18)],door:D(328,GY),saw:{x:-60,y:358,r:24,v:100},
+   tick(g,dt){if(!g.f.a&&g.p.x>70){g.f.a=1;g.loading=0;say('Please wait…')}if(g.f.a){g.loading=Math.min(99,g.loading+dt*70);g.saw.x+=g.saw.v*dt}}})},
+ {name:'Off by one.',hint:'The door opens only after an even number of jumps.',make:()=>({jumps:0,solids:pieces([0,90],[134,226]),spikes:[K(200,366,16),K(296,366,16)],door:D(328,GY),
+   onJump(g){g.jumps++;g.locked=g.jumps%2===1},tick(){}})},
+ {name:'It learns.',hint:'The spike goes where you are heading. Change your mind mid-air.',make:()=>({solids:floor(),spikes:[K(170,366,22)],door:D(328,GY),
+   onJump(g,dir){if(!g.f.a&&dir&&g.p.x<170){g.f.a=1;g.spikes[0].tx=Math.max(0,Math.min(338,g.p.x+dir*93));say('It saw that.')}},tick(){}})},
+ {name:'The final bait.',hint:'Skip nothing. Trust nothing. Come back backwards.',make:()=>({solids:[S(0,GY,80,100),S(80,GY,40,100,{id:'trap'}),S(120,GY,240,100)],spikes:[K(150,366,30,{on:false})],door:D(322,GY),button:{x:150,w:30,t:'SKIP ▶▶'},crushers:[],
+   tick(g){const p=g.p;if(!g.f.a&&g.button&&p.ground&&p.x+PW>150&&p.x<180){g.f.s=1;g.spikes[0].on=true;say('Still not a skip button.')}
+     if(!g.f.a&&p.x>=300){g.f.a=1;g.fake=1.4;g.button=null;g.spikes[0].on=false;move(g.door,26,GY);g.reverse=true;g.crushers.push({x:200,w:36,off:(2.6-g.t%2)%2});say('Reverted. Everything is backwards.')}
+     if(g.f.a&&!g.f.c&&p.x<150){g.f.c=1;const t=g.solids.find(s=>s.id==='trap');t.solid=false;t.fall=1}}})},
 ];
 const N=LEVELS.length;
 
@@ -197,7 +228,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 function panel(){
   const q=$('#grid');if(!q.children.length)for(let i=0;i<N;i++)q.appendChild(document.createElement('span')).textContent=i+1;
   [...q.children].forEach((e,i)=>e.className=i<level?'done':i===level?'cur':'');
-  $('#ld').textContent=levelDeaths;$('#bs').textContent=store.get('rage4-best')??'none yet';
+  $('#ld').textContent=levelDeaths;$('#bs').textContent=store.get('rage5-best')??'none yet';
 }
 let paused=false;
 const root=document.documentElement,mode=()=>root.classList.contains('desk')?'desk':'touch';
@@ -235,7 +266,7 @@ function update(dt){
   if(g.lag){g.q.push([input.l,input.r,input.j]);const o=g.q.length>g.lag?g.q.shift():null;inp=o?{l:o[0],r:o[1],j:o[2]}:{l:false,r:false,j:false}}
   let dir=(inp.r?1:0)-(inp.l?1:0);if(g.reverse)dir=-dir;
   if(g.auto){if(p.x<=0)g.auto=1;else if(p.x>=W-PW)g.auto=-1;dir=g.auto}
-  if(g.ice)p.vx+=Math.max(-220*dt,Math.min(220*dt,dir*SPD-p.vx));else p.vx=dir*SPD;
+  if(g.ice)p.vx+=Math.max(-220*dt,Math.min(220*dt,dir*SPD-p.vx));else p.vx=dir*(g.speed||SPD);
   if(dir)p.face=dir;
   const pressed=inp.j&&!g.jWas,released=!inp.j&&g.jWas;g.jWas=inp.j;
   p.buf=pressed?.11:Math.max(0,p.buf-dt);
@@ -244,6 +275,7 @@ function update(dt){
     spray(5,p.x+PW/2,g.gdir>0?p.y+PH:p.y,[C.muted],90,40,.35,2);
     if(g.flip){g.gdir*=-1;p.vy=g.gdir*140}else p.vy=-(g.jv||JV);
     if(g.ab)g.phase^=1;
+    if(g.onJump)g.onJump(g,dir);
     if(g.debt)g.debt.push({x:p.x+2,t:.3})}
   if(g.debt){for(const d of g.debt){d.t-=dt;if(d.t<=0){g.spikes.push(K(d.x,366,14));if(!g.f.debt){g.f.debt=1;say('Tech debt added.')}}}g.debt=g.debt.filter(d=>d.t>0)}
   if(released&&!g.flip&&!p.sprung&&p.vy<-200)p.vy*=.5;
@@ -261,6 +293,8 @@ function update(dt){
       if(s.y+s.h>=GY){s.y=GY-s.h;s.drop=3;shake=still?0:.12;spray(10,s.x+s.w/2,GY,[C.muted,C.red],200,140,.45,3)}}
     if(s.wait!=null){s.wait-=dt;if(s.wait<=0){s.wait=null;s.solid=false;s.fall=1}}
   }
+  if(g.fake>0)g.fake-=dt;
+  for(const k of g.spikes)if(k.tx!=null)k.x+=Math.max(-300*dt,Math.min(300*dt,k.tx-k.x));
   for(const k of g.spikes)if(k.drop===2){k.vy+=2600*dt;k.y+=k.vy*dt;
     if(k.y+k.h>=GY){k.y=GY-k.h;k.drop=3;shake=still?0:.1;spray(8,k.x+k.w/2,GY,[C.muted],160,120,.4,3)}}
   let mx=p.vx;const b0=g.belt;
@@ -286,7 +320,7 @@ function update(dt){
   const d=g.door;d.x+=(d.tx-d.x)*Math.min(1,dt*9);d.y+=(d.ty-d.y)*Math.min(1,dt*9);
   if(p.y>H||p.y<-60)return die();
   const b={x:p.x+3,y:p.y+3,w:PW-6,h:PH-4};
-  for(const k of g.spikes)if(k.on&&hit(b,{x:k.x+2,y:k.y+(k.down?0:4),w:k.w-4,h:k.h-4}))return die();
+  for(const k of g.spikes)if(k.on&&hit(b,{x:k.x+2,y:k.y+(k.down?0:4),w:k.w-4,h:k.h-4})){if(k.fake){k.seen=1}else return die()}
   if(g.crushers)for(const c of g.crushers)if(hit(b,{x:c.x+1,y:150,w:c.w-2,h:crush(c)-150}))return die();
   if(g.saw){const cx=Math.max(b.x,Math.min(g.saw.x,b.x+b.w)),cy=Math.max(b.y,Math.min(g.saw.y,b.y+b.h));
     if(Math.hypot(cx-g.saw.x,cy-g.saw.y)<g.saw.r-4)return die()}
@@ -294,7 +328,7 @@ function update(dt){
   if(gh){gh.hist.push([p.x,p.y,p.face]);const q=gh.hist.length>gh.lag?gh.hist.shift():null;if(q){gh.x=q[0];gh.y=q[1];gh.face=q[2]}
     if(g.f.a&&hit(b,{x:gh.x+3,y:gh.y+3,w:PW-6,h:PH-4}))return die()}
   if(Math.abs(d.x-d.tx)<6&&Math.abs(d.y-d.ty)<6&&hit(b,{x:d.x+5,y:d.y+4,w:d.w-10,h:d.h-4})){
-    if(g.locked){if(!g.f.knock){g.f.knock=1;say('Needs 1 approval.')}}
+    if(g.locked){if(!g.f.knock){g.f.knock=1;say(g.jumps!=null?'Locked. Odd number of jumps.':'Needs 1 approval.')}}
     else{g.won=.75;shake=0;say(['Merged!','Ship it.','Okay, nice.','Approved.'][level%4]);
       spray(34,d.x+13,d.y+14,[C.cyan,C.text,C.cyan,C.muted],340,380,.85)}}
   else g.f.knock=0;
@@ -363,6 +397,7 @@ function conflict(s){
   txt('>>>>>>>',s.x+s.w/2,s.y+s.h-4,'700 8px ui-monospace,monospace',C.red);
 }
 function spike(k){
+  if(k.seen){const o=ctx.globalAlpha;ctx.globalAlpha=.3;spike({...k,seen:0});ctx.globalAlpha=o;return}
   if(k.down&&!k.drop)rr(k.x,k.y-5,k.w,6,2,C.border);
   if(k.drop===1){line([[k.x+k.w/2,150],[k.x+k.w/2,k.y]],C.border,2);rr(k.x-2,k.y-3,k.w+4,5,2,C.muted)}
   const n=Math.max(1,Math.round(k.w/11)),w=k.w/n,base=k.down?k.y:k.y+k.h,tip=k.down?k.y+k.h:k.y;
@@ -421,9 +456,9 @@ function progress(){
   line([[x0,y],[W-x0,y]],C.border,2);
   if(level>0)line([[x0,y],[x0+gap*Math.min(level,N-1),y]],C.cyan,2);
   for(let i=0;i<N;i++){const x=x0+gap*i;
-    if(i<level)dot(x,y,3,C.cyan);
-    else if(i===level){dot(x,y,5.5,C.bg);ctx.strokeStyle=C.cyan;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4.8+(still?0:Math.sin(clock*5)*1.2),0,7);ctx.stroke();dot(x,y,2,C.text)}
-    else{dot(x,y,3,C.bg);ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.stroke()}}
+    if(i<level)dot(x,y,2.6,C.cyan);
+    else if(i===level){dot(x,y,4.6,C.bg);ctx.strokeStyle=C.cyan;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4+(still?0:Math.sin(clock*5)*1.2),0,7);ctx.stroke();dot(x,y,2,C.text)}
+    else{dot(x,y,2.6,C.bg);ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,2.1,0,7);ctx.stroke()}}
 }
 function draw(dt){
   clock+=dt;
@@ -440,7 +475,9 @@ function draw(dt){
   if(g.lag)txt('ping 220ms',W-46,100,'700 10px ui-monospace,monospace',C.red);
   if(g.auto)txt(g.auto>0?'autopilot ▶▶':'◀◀ autopilot',W/2,210,'700 12px ui-monospace,monospace',C.cyan);
   for(const s of g.solids){
-    if(s.hidden)continue;
+    if(s.hidden||(s.stealth&&s.drop===1))continue;
+    if(s.fake){if(s.fade){s.fade=Math.max(.001,s.fade-dt*2.5)}const a=s.fade?s.fade:1;if(a>.01){alpha(a,()=>platform(s));txt(s.label,s.x+s.w/2,s.y+26,'700 10px ui-monospace,monospace',s.fade?C.red:C.cyan)}continue}
+    if(s.beta){ctx.setLineDash([4,4]);rr(s.x,s.y,s.w,12,6,C.surface);ctx.strokeStyle=C.muted;ctx.lineWidth=1.2;ctx.stroke();ctx.setLineDash([]);txt(s.label,s.x+s.w/2,s.y+25,'700 9px ui-monospace,monospace',C.muted);continue}
     if(s.set!=null){const on=s.set===g.phase;if(on)platform(s);else{ctx.setLineDash([3,4]);alpha(.6,()=>{ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.strokeRect(s.x,s.y,s.w,12)});ctx.setLineDash([])}
       txt(s.set?'B':'A',s.x+s.w/2,s.y+26,'700 10px ui-monospace,monospace',on?C.cyan:C.muted)}
     else if(s.v!=null){platform(s);txt(s.v>0?'rebase ▶':'◀ rebase',s.x+s.w/2,s.y+25,'700 9px ui-monospace,monospace',C.cyan)}
@@ -458,6 +495,11 @@ function draw(dt){
   if(g.pad){const q=g.pad,up=q.used>0?9:0;
     if(up)line([[q.x+8,GY],[q.x+22,GY-4],[q.x+8,GY-8],[q.x+22,GY-10]],C.muted,2);
     glow(q.x+15,GY-4,28,C.cyan,.35);rr(q.x,GY-7-up,q.w,7,3,C.cyan);txt('hotfix',q.x+15,GY+17,'700 9px ui-monospace,monospace',C.cyan)}
+  if(g.button){const q=g.button;glow(q.x+q.w/2,GY-4,30,C.cyan,.4);rr(q.x,GY-8,q.w,8,3,C.text);txt(q.t,q.x+q.w/2,GY-16,'800 10px ui-monospace,monospace',C.text)}
+  if(g.flag){const x=g.flag.x,on=g.f.c;line([[x,GY],[x,GY-40]],C.muted,2);ctx.fillStyle=on?C.cyan:C.border;ctx.beginPath();ctx.moveTo(x,GY-40);ctx.lineTo(x+20,GY-33);ctx.lineTo(x,GY-26);ctx.fill();if(on)txt('saved ✓',x+4,GY-48,'700 10px ui-monospace,monospace',C.cyan)}
+  if(g.signs)for(const q of g.signs){ctx.font='800 10px ui-monospace,monospace';const w=ctx.measureText(q.t).width+14;line([[q.x,GY],[q.x,GY-34]],C.muted,3);rr(q.x-w/2,GY-52,w,20,5,C.raised);ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.stroke();txt(q.t,q.x,GY-38,'800 10px ui-monospace,monospace',C.text)}
+  if(g.cups)for(const c of g.cups)if(c.on){glow(c.x+7,GY-9,22,C.cyan,.35);rr(c.x,GY-14,11,14,[1,1,4,4],C.text);ctx.strokeStyle=C.text;ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x+12,GY-8,3.5,-1.5,1.5);ctx.stroke();
+    for(const i of [3,8]){const w=still?0:Math.sin(clock*5+i)*2;line([[c.x+i,GY-17],[c.x+i+w,GY-22],[c.x+i-w,GY-27]],C.cyan,1.2)}txt('free',c.x+7,GY-33,'700 9px ui-monospace,monospace',C.cyan)}
   for(const s of g.spikes)if(s.on)spike(s);
   door(g.door,false,g.locked);if(g.decoy)door(g.decoy,g.decoy.bit);
   if(g.npc){const n=g.npc;robot(n.x,n.y-PH,1,1,{body:C.muted,eye:C.text});
@@ -482,12 +524,17 @@ function draw(dt){
   if(g.dark){const x=p.x+9,y=p.y+11,q=ctx.createRadialGradient(x,y,38,x,y,92);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.97)');ctx.fillStyle=q;ctx.fillRect(-10,-10,W+20,H+20);
     const d=g.door;alpha(.7,()=>txt('merge',d.x+13,d.y-7,'700 10px ui-monospace,monospace',C.cyan));glow(d.x+13,d.y+17,24,C.cyan,.35);
     if((clock%1.3)<.18)for(const s of g.spikes){dot(s.x+7,s.y+9,1.6,C.red);dot(s.x+15,s.y+9,1.6,C.red)}}
+  if(g.speed)txt('☕ caffeinated',W/2,200,'700 12px ui-monospace,monospace',C.red);
+  if(g.jumps!=null)txt('jumps: '+g.jumps,W/2,200,'700 13px ui-monospace,monospace',g.jumps%2?C.red:C.cyan);
+  if(g.loading!=null&&!g.dead&&!g.won){alpha(.9,()=>rr(20,190,320,215,14,C.surface));ctx.strokeStyle=C.border;ctx.lineWidth=1;ctx.stroke();
+    txt('Loading next level…',W/2,258,'700 18px system-ui,sans-serif',C.text);rr(70,278,220,8,4,C.border);rr(70,278,2.2*g.loading,8,4,C.cyan);txt((g.loading|0)+'%',W/2,308,'700 13px ui-monospace,monospace',C.muted)}
   progress();
   if(playing&&level<N){txt('PR #'+(level+1),W/2,24,'600 11px ui-monospace,Menlo,monospace',C.cyan);
     txt(LEVELS[level].name,W/2,50,'700 23px "Cormorant Garamond",Georgia,serif',C.text)}
   if(msgT>0){msgT-=dt;ctx.font='600 13px system-ui,sans-serif';ctx.fillStyle=C.muted;ctx.textAlign='center';alpha(Math.min(1,msgT*3),()=>wrap(msg,W/2,74,320))}
   if(g.dead)stamp('CHANGES REQUESTED',C.red,.65-g.dead);
   if(g.won)stamp('✓ MERGED',C.cyan,.75-g.won);
+  if(g.fake>0&&!g.dead&&!g.won)g.fake>.6?stamp('✓ MERGED',C.cyan,1.4-g.fake):stamp('↩ REVERTED',C.red,.6-g.fake);
 }
 function wrap(t,x,y,max){let l='';for(const w of t.split(' ')){const n=l?l+' '+w:w;if(ctx.measureText(n).width>max&&l){ctx.fillText(l,x,y);y+=17;l=w}else l=n}ctx.fillText(l,x,y)}
 function size(){const r=$('#stage').getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),dpr=Math.min(2,devicePixelRatio||1);
@@ -519,8 +566,8 @@ function pause(){
 function resume(){paused=false;release();$('#over').hidden=true}
 function finish(){
   playing=false;release();store.set('rage4-run',null);
-  const score=Math.round(time+deaths*3),best=Math.min(store.get('rage4-best')??Infinity,score);store.set('rage4-best',best);
-  const rank=deaths<=25?'Suspiciously good':deaths<=75?'Mildly annoyed':deaths<=150?'Keyboard at risk':'Certified raged';
+  const score=Math.round(time+deaths*3),best=Math.min(store.get('rage5-best')??Infinity,score);store.set('rage5-best',best);
+  const rank=deaths<=35?'Suspiciously good':deaths<=100?'Mildly annoyed':deaths<=200?'Keyboard at risk':'Certified raged';
   const share='rage-bait: '+score+' points, '+deaths+' deaths across '+N+' PRs. Lower is better. Beat me.';
   screen('<span class="tag">ALL '+N+' MERGED</span><h1>Shipped. With 47 conflicts.</h1><div class="score">'+score+'</div><p>'+rank+'. '+time.toFixed(1)+'s, '+deaths+' deaths. Best: '+best+'.</p><button class="b" id="again">Play again</button><button class="b alt" id="share">Copy result</button>',700);
   $('#again').onclick=start;$('#share').onclick=e=>{const fail=()=>e.target.textContent=share;navigator.clipboard?navigator.clipboard.writeText(share).then(()=>e.target.textContent='Copied ✓',fail):fail()};panel();

@@ -74,6 +74,7 @@ export function AdminProfileForm({ initialProfile, onSaved }: { initialProfile?:
   const [optionError, setOptionError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const isOtherDepartment = /^other$/i.test(departments.find((item) => item.id === values.departmentId)?.name ?? "");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -151,6 +152,7 @@ export function AdminProfileForm({ initialProfile, onSaved }: { initialProfile?:
           phoneNumber: normalizePhone(values.phoneNumber ?? ""),
           courseId: values.courseId,
           departmentId: values.departmentId,
+          customDepartmentName: isOtherDepartment ? values.customDepartmentName?.trim() : undefined,
           specializationId: values.specializationId,
           academicYearId: values.academicYearId,
         };
@@ -168,7 +170,7 @@ export function AdminProfileForm({ initialProfile, onSaved }: { initialProfile?:
       if (values.fullName.trim() !== currentProfile.fullName) { await updateAdminProfileName(userId, values.fullName.trim()); changed = true; }
       if (values.enrollmentNumber.trim() !== currentProfile.enrollmentNumber) { await updateAdminEnrollmentNumber(userId, values.enrollmentNumber.trim()); changed = true; }
       if (phoneNumber !== currentProfile.phoneNumber) { await updateAdminPhoneNumber(userId, phoneNumber); changed = true; }
-      const academicDetails = { courseId: values.courseId, departmentId: values.departmentId, specializationId: values.specializationId, academicYearId: values.academicYearId };
+      const academicDetails = { courseId: values.courseId, departmentId: values.departmentId, customDepartmentName: isOtherDepartment ? values.customDepartmentName?.trim() : undefined, specializationId: values.specializationId, academicYearId: values.academicYearId };
       if (academicDetails.courseId !== currentProfile.course.id || academicDetails.departmentId !== currentProfile.department.id || academicDetails.specializationId !== (currentProfile.specialization?.id ?? null) || academicDetails.academicYearId !== currentProfile.academicYear.id) {
         await updateAdminAcademicDetails(userId, academicDetails);
         changed = true;
@@ -234,6 +236,7 @@ export function AdminProfileForm({ initialProfile, onSaved }: { initialProfile?:
         <Field label="Phone number" hint="Sent to the backend with the +91 prefix." error={errors.phoneNumber}><input className={inputClass} value={values.phoneNumber} onChange={(event) => setField("phoneNumber", event.target.value)} required placeholder="9876543210" aria-invalid={Boolean(errors.phoneNumber)} autoComplete="tel"/></Field>
         <SelectField label="Course" value={values.courseId} options={courses} placeholder="Choose a course" error={errors.courseId} onChange={(courseId) => { setValues((current) => ({ ...current, courseId: courseId ?? 0, departmentId: 0, specializationId: null })); setSpecializationOptionError(null); }}/>
         <SelectField label="Department" value={values.departmentId} options={departments} placeholder={values.courseId ? "Choose a department" : "Choose a course first"} disabled={!values.courseId} error={errors.departmentId} onChange={(departmentId) => { setValues((current) => ({ ...current, departmentId: departmentId ?? 0, specializationId: null })); setSpecializationOptionError(null); }}/>
+        {isOtherDepartment && <Field label="Enter your department or branch" error={errors.customDepartmentName}><input className={inputClass} value={values.customDepartmentName ?? ""} onChange={(event) => setField("customDepartmentName", event.target.value)} required maxLength={150} placeholder="e.g. Biotechnology, Genetics" aria-invalid={Boolean(errors.customDepartmentName)}/></Field>}
         <SelectField label="Specialization (optional)" value={values.specializationId} options={specializations} placeholder={values.departmentId ? "No specialization" : "Choose a department first"} disabled={!values.departmentId} error={errors.specializationId} hint={specializationOptionError ? values.specializationId ? "Specialization choices could not load. Your current selection can still be saved." : "Specialization choices could not load. You can continue without one." : undefined} required={false} onChange={(specializationId) => setField("specializationId", specializationId)}/>
         <SelectField label="Academic year" value={values.academicYearId} options={academicYears} placeholder="Choose an academic year" error={errors.academicYearId} onChange={(academicYearId) => setField("academicYearId", academicYearId ?? 0)}/>
         <Field label={currentProfile ? "Replace profile image (optional)" : "Profile image (optional)"} hint="JPEG, PNG or WebP, up to 500 KB." error={errors.image}><input className={`${inputClass} py-2`} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseImage(event.target.files?.[0])} aria-invalid={Boolean(errors.image)}/></Field>

@@ -1,6 +1,10 @@
 import { AdminModuleLoader } from "@/features/admin/admin-module-loader";
 import { adminNavigation } from "@/features/admin/navigation";
 
+// The admin workspace renders client-side behind an auth gate, so it cannot
+// render during instant-navigation prefetch validation.
+export const instant = false;
+
 export function generateStaticParams() {
   return adminNavigation.filter((entry) => entry.key !== "dashboard" && entry.key !== "profiles" && entry.key !== "events" && entry.key !== "registrations" && entry.key !== "attendance" && entry.key !== "team").map(({ key }) => ({ module: key }));
 }

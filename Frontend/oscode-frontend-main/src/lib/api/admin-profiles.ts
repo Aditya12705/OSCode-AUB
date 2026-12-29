@@ -66,7 +66,13 @@ export function updateAdminPhoneNumber(userId: string, phoneNumber: string) {
   return adminApiRequest<UserProfile>(`${byId(userId)}/phone-number`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phoneNumber }) });
 }
 
-export function updateAdminAcademicDetails(userId: string, profile: Pick<ProfileInput, "courseId" | "departmentId" | "specializationId" | "academicYearId">) {
+export function updateAdminAcademicDetails(
+  userId: string,
+  profile: Pick<
+    ProfileInput,
+    "courseId" | "departmentId" | "customDepartmentName" | "specializationId" | "academicYearId"
+  >,
+) {
   return adminApiRequest<UserProfile>(`${byId(userId)}/academic-details`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) });
 }
 

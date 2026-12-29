@@ -115,10 +115,12 @@ INSERT INTO public.departments (course_id, name)
 SELECT c.course_id, d.name
 FROM (
   VALUES
-    ('B.Tech', 'Computer Science and Engineering'),
-    ('B.Tech', 'Electronics and Communication Engineering'),
-    ('B.Tech', 'Mechanical Engineering'),
-    ('B.Tech', 'Civil Engineering'),
+    ('B.Tech', 'Computer Science & Engineering'),
+    ('B.Tech', 'Electronics & Communication Engineering'),
+    ('B.Tech', 'Biotechnology'),
+    ('B.Tech', 'Embedded System & VLSI'),
+    ('B.Tech', 'Electrical & Electronics Engineering'),
+    ('B.Tech', 'Other'),
     ('B.Sc', 'Computer Science'),
     ('B.Sc', 'Physics'),
     ('B.Sc', 'Chemistry'),
@@ -128,7 +130,7 @@ FROM (
     ('M.Sc', 'Physics'),
     ('M.Sc', 'Chemistry'),
     ('M.Sc', 'Mathematics'),
-    ('M.Tech', 'Computer Science and Engineering'),
+    ('M.Tech', 'Computer Science & Engineering'),
     ('M.Tech', 'Artificial Intelligence'),
     ('M.Tech', 'Data Science'),
     ('MCA', 'Computer Applications'),
@@ -153,11 +155,18 @@ INSERT INTO public.specializations (department_id, name)
 SELECT d.department_id, s.name
 FROM (
   VALUES
-    ('B.Tech', 'Computer Science and Engineering', 'Artificial Intelligence & Machine Learning'),
-    ('B.Tech', 'Computer Science and Engineering', 'Data Science'),
-    ('B.Tech', 'Computer Science and Engineering', 'Cyber Security'),
-    ('B.Tech', 'Computer Science and Engineering', 'Core'),
-    ('B.Tech', 'Electronics and Communication Engineering', 'Core'),
+    ('B.Tech', 'Computer Science & Engineering', 'Artificial Intelligence & Machine Learning'),
+    ('B.Tech', 'Computer Science & Engineering', 'Cloud Computing'),
+    ('B.Tech', 'Computer Science & Engineering', 'Data Analytics'),
+    ('B.Tech', 'Computer Science & Engineering', 'DevOps'),
+    ('B.Tech', 'Computer Science & Engineering', 'Full Stack Development'),
+    ('B.Tech', 'Computer Science & Engineering', 'Internet of Things'),
+    ('B.Tech', 'Computer Science & Engineering', 'Robotics'),
+    ('B.Tech', 'Computer Science & Engineering', 'Data Science'),
+    ('B.Tech', 'Computer Science & Engineering', 'Cyber Security'),
+    ('B.Tech', 'Computer Science & Engineering', 'Core'),
+    ('B.Tech', 'Electronics & Communication Engineering', 'Core'),
+    ('B.Tech', 'Electrical & Electronics Engineering', 'Electric Vehicle Technology'),
     ('BCA', 'Computer Applications', 'General'),
     ('MCA', 'Computer Applications', 'General'),
     ('MCA', 'Computer Applications', 'Artificial Intelligence')

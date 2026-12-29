@@ -14,9 +14,13 @@ export class AcademicOptionsService {
   async courses(): Promise<AcademicOptionResponse[]> {
     // Custom entries belong to the student's profile, not the shared menu.
     const names = ['B.Tech', 'B.Sc', 'BCA', 'M.Sc', 'M.Tech', 'MCA', 'Ph.D', 'Other'];
-    const rows = await this.prisma.courses.findMany({ where: { name: { in: names } } });
+    // Rows are stored with and without the trailing dot ("B.Sc." vs "B.Sc").
+    const key = (name: string) => name.trim().replace(/\.+$/, '').toLowerCase();
+    const order = new Map(names.map((name, index) => [key(name), index]));
+    const rows = await this.prisma.courses.findMany();
     return rows
-      .sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name))
+      .filter((row) => order.has(key(row.name)))
+      .sort((a, b) => (order.get(key(a.name)) ?? 0) - (order.get(key(b.name)) ?? 0))
       .map((row) => ({ id: Number(row.course_id), name: row.name, parentId: null }));
   }
 

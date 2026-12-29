@@ -63,6 +63,8 @@ export class AdminProfilesService {
       details.departmentId,
       details.specializationId,
       details.academicYearId,
+      details.customCourseName,
+      details.customDepartmentName,
     );
     const now = nowLocal();
     try {
